@@ -1,0 +1,78 @@
+# openapp-apify-mcp
+
+MCP server exposing five public [Apify Actors](https://apify.com/openapp) as MCP tools:
+
+| MCP tool | Apify Actor |
+| --- | --- |
+| `search_hn_hiring` | [`openapp/hn-hiring-extractor`](https://apify.com/openapp/hn-hiring-extractor) |
+| `search_sam_gov_contracts` | [`openapp/sam-gov-contracts-finder`](https://apify.com/openapp/sam-gov-contracts-finder) |
+| `search_yc_companies` | [`openapp/yc-companies-directory`](https://apify.com/openapp/yc-companies-directory) |
+| `search_sec_form_d` | [`openapp/sec-edgar-form-d-filings`](https://apify.com/openapp/sec-edgar-form-d-filings) |
+| `scrape_shopify_app_reviews` | [`openapp/shopify-app-reviews-parser`](https://apify.com/openapp/shopify-app-reviews-parser) |
+
+## Requirements
+
+- An [Apify API token](https://console.apify.com/settings/integrations) in the `APIFY_TOKEN` environment variable.
+- Python 3.10+ (or `uv`/`uvx` for zero-install runs).
+
+## Run with uvx (recommended)
+
+```json
+{
+  "mcpServers": {
+    "openapp-apify-mcp": {
+      "command": "uvx",
+      "args": ["openapp-apify-mcp"],
+      "env": { "APIFY_TOKEN": "YOUR_APIFY_API_TOKEN" }
+    }
+  }
+}
+```
+
+## Install with pip
+
+```bash
+pip install openapp-apify-mcp
+openapp-apify-mcp
+```
+
+Claude Desktop / Cursor config:
+
+```json
+{
+  "mcpServers": {
+    "openapp-apify-mcp": {
+      "command": "openapp-apify-mcp",
+      "env": { "APIFY_TOKEN": "YOUR_APIFY_API_TOKEN" }
+    }
+  }
+}
+```
+
+## Run with npx
+
+```json
+{
+  "mcpServers": {
+    "openapp-apify-mcp": {
+      "command": "npx",
+      "args": ["-y", "@mirasworldofficial/apify-mcp"],
+      "env": { "APIFY_TOKEN": "YOUR_APIFY_API_TOKEN" }
+    }
+  }
+}
+```
+
+The npx wrapper launches `uvx openapp-apify-mcp` (falling back to `python -m openapp_apify_mcp`).
+
+## Glama.ai
+
+The server is compatible with [Glama.ai](https://glama.ai/mcp/servers) MCP hosting. Connect the repository `MirasWorldOfficial/apify-mcp-and-n8n-templates` (subdirectory `mcp-server`) or deploy the `uvx openapp-apify-mcp` command with `APIFY_TOKEN` set as a secret environment variable.
+
+## Local development
+
+```bash
+cd mcp-server
+pip install -e .
+APIFY_TOKEN=your_token openapp-apify-mcp
+```

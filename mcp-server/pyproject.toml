@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "openapp-apify-mcp"
+version = "0.1.0"
+description = "MCP server exposing five openapp Apify Actors (HN hiring, SAM.gov contracts, YC companies, SEC Form D, Shopify app reviews)."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "MirasWorldOfficial" }]
+keywords = ["mcp", "apify", "model-context-protocol", "scraping", "actors"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+]
+dependencies = [
+  "mcp>=1.2.0",
+  "apify-client>=1.9.0",
+]
+
+[project.scripts]
+openapp-apify-mcp = "openapp_apify_mcp.server:main"
+
+[project.urls]
+Homepage = "https://github.com/MirasWorldOfficial/apify-mcp-and-n8n-templates"
+Repository = "https://github.com/MirasWorldOfficial/apify-mcp-and-n8n-templates"
+Issues = "https://github.com/MirasWorldOfficial/apify-mcp-and-n8n-templates/issues"
+
+[tool.setuptools.packages.find]
+include = ["openapp_apify_mcp*"]

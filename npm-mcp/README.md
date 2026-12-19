@@ -1,0 +1,31 @@
+# @mirasworldofficial/apify-mcp
+
+Lightweight `npx` wrapper for the [openapp-apify-mcp](../mcp-server/) Python MCP server. It launches `uvx openapp-apify-mcp` (falling back to `python -m openapp_apify_mcp`) and bridges stdio to your MCP client.
+
+## Usage
+
+```json
+{
+  "mcpServers": {
+    "openapp-apify-mcp": {
+      "command": "npx",
+      "args": ["-y", "@mirasworldofficial/apify-mcp"],
+      "env": { "APIFY_TOKEN": "YOUR_APIFY_API_TOKEN" }
+    }
+  }
+}
+```
+
+## Tools
+
+- `search_hn_hiring` → `openapp/hn-hiring-extractor`
+- `search_sam_gov_contracts` → `openapp/sam-gov-contracts-finder`
+- `search_yc_companies` → `openapp/yc-companies-directory`
+- `search_sec_form_d` → `openapp/sec-edgar-form-d-filings`
+- `scrape_shopify_app_reviews` → `openapp/shopify-app-reviews-parser`
+
+## Requirements
+
+- Node.js 18+
+- `uv`/`uvx` or Python 3.10+ with `pip install openapp-apify-mcp`
+- `APIFY_TOKEN` environment variable

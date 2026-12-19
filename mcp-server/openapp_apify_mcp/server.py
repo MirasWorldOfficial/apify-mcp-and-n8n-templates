@@ -1,0 +1,215 @@
+"""openapp-apify-mcp MCP server.
+
+Exposes five MCP tools that run our live public Apify Actors in the
+``openapp`` namespace using the caller's ``APIFY_TOKEN`` environment variable.
+"""
+
+from __future__ import annotations
+
+import os
+from typing import Any
+
+from apify_client import ApifyClient
+
+try:
+    from mcp.server.fastmcp import FastMCP
+except ImportError:  # mcp>=2 renamed FastMCP to MCPServer
+    from mcp.server.mcpserver import MCPServer as FastMCP
+
+ACTOR_SLUGS: dict[str, str] = {
+    "hn_hiring": "hn-hiring-extractor",
+    "sam_gov_contracts": "sam-gov-contracts-finder",
+    "yc_companies": "yc-companies-directory",
+    "sec_form_d": "sec-edgar-form-d-filings",
+    "shopify_app_reviews": "shopify-app-reviews-parser",
+}
+
+mcp = FastMCP(
+    "openapp-apify-mcp",
+    instructions=(
+        "Search public data using the openapp Apify Actors: Hacker News Who Is "
+        "Hiring listings, SAM.gov federal contract opportunities, Y Combinator "
+        "companies, SEC EDGAR Form D filings, and Shopify App Store reviews. "
+        "Requires the APIFY_TOKEN environment variable."
+    ),
+)
+
+
+def _api_token() -> str:
+    token = (os.environ.get("APIFY_TOKEN") or "").strip()
+    if not token:
+        raise RuntimeError(
+            "APIFY_TOKEN environment variable is required to call openapp Actors."
+        )
+    return token
+
+
+def _run_actor(slug: str, run_input: dict[str, Any], timeout: float = 300.0) -> list[dict[str, Any]]:
+    """Run an Actor synchronously and return its dataset items."""
+    client = ApifyClient(_api_token())
+    actor = client.actor(f"openapp/{slug}")
+    run = actor.call(run_input=run_input, timeout_secs=int(timeout))
+    dataset_id: str | None = None
+    if isinstance(run, dict):
+        dataset_id = run.get("defaultDatasetId")
+    else:
+        dataset_id = getattr(run, "default_dataset_id", None) or getattr(
+            run, "defaultDatasetId", None
+        )
+    if not dataset_id:
+        raise RuntimeError(f"Actor openapp/{slug} finished without a dataset id.")
+    result = client.dataset(dataset_id).list_items()
+    items = result.items if hasattr(result, "items") else result.get("items", [])
+    return list(items or [])
+
+
+def _response(actor_key: str, items: list[dict[str, Any]]) -> dict[str, Any]:
+    slug = ACTOR_SLUGS[actor_key]
+    return {"actor": f"openapp/{slug}", "count": len(items), "items": items}
+
+
+@mcp.tool()
+def search_hn_hiring(
+    keywords: list[str] | None = None,
+    remote_only: bool = False,
+    min_salary: int = 0,
+    max_items: int = 25,
+) -> dict[str, Any]:
+    """Extract structured job listings from the latest Hacker News 'Ask HN: Who is hiring?' thread.
+
+    Args:
+        keywords: Optional keywords matched against comment text (case-insensitive).
+        remote_only: Keep only listings detected as remote.
+        min_salary: Minimum parsed annual salary in USD (0 disables the filter).
+        max_items: Maximum listings to return (1-1000).
+    """
+    run_input = {
+        "keywords": list(keywords or []),
+        "remoteOnly": bool(remote_only),
+        "minSalary": max(0, int(min_salary)),
+        "maxItems": min(max(int(max_items), 1), 1000),
+    }
+    return _response("hn_hiring", _run_actor(ACTOR_SLUGS["hn_hiring"], run_input))
+
+
+@mcp.tool()
+def search_sam_gov_contracts(
+    keywords: str = "",
+    naics_code: str = "",
+    set_aside: str = "",
+    state: str = "",
+    notice_type: str = "",
+    max_items: int = 25,
+) -> dict[str, Any]:
+    """Search active U.S. federal contract opportunities on SAM.gov (no API key required).
+
+    Args:
+        keywords: Full-text search terms for opportunity notices.
+        naics_code: NAICS code or prefix filter (e.g. "541511").
+        set_aside: Set-aside code or label (e.g. "SBA", "SDVOSBC", "WOSB").
+        state: Place-of-performance state code or name (e.g. "VA").
+        notice_type: Notice type name or code (e.g. "Solicitation").
+        max_items: Maximum opportunities to return (1-1000).
+    """
+    run_input = {
+        "keywords": keywords.strip(),
+        "naicsCode": naics_code.strip(),
+        "setAside": set_aside.strip(),
+        "state": state.strip(),
+        "noticeType": notice_type.strip(),
+        "maxItems": min(max(int(max_items), 1), 1000),
+    }
+    return _response("sam_gov_contracts", _run_actor(ACTOR_SLUGS["sam_gov_contracts"], run_input))
+
+
+@mcp.tool()
+def search_yc_companies(
+    keywords: str = "",
+    batch: str = "",
+    industry: str = "",
+    is_hiring: bool = False,
+    max_items: int = 25,
+) -> dict[str, Any]:
+    """Search the public Y Combinator company directory for startup profiles.
+
+    Args:
+        keywords: Full-text terms matched against names, one-liners, and descriptions.
+        batch: YC batch code or name (e.g. "W25", "Winter 2025").
+        industry: YC industry or subindustry label (e.g. "Fintech", "AI").
+        is_hiring: Keep only companies marked as currently hiring.
+        max_items: Maximum companies to return (1-1000).
+    """
+    run_input = {
+        "keywords": keywords.strip(),
+        "batch": batch.strip(),
+        "industry": industry.strip(),
+        "isHiring": bool(is_hiring),
+        "maxItems": min(max(int(max_items), 1), 1000),
+    }
+    return _response("yc_companies", _run_actor(ACTOR_SLUGS["yc_companies"], run_input))
+
+
+@mcp.tool()
+def search_sec_form_d(
+    keywords: str = "",
+    industry_group: str = "",
+    state: str = "",
+    days_back: int = 7,
+    max_items: int = 25,
+) -> dict[str, Any]:
+    """Extract recent SEC EDGAR Form D private offering filings (no API key required).
+
+    Args:
+        keywords: Full-text search terms matched against Form D filings.
+        industry_group: Form D industry group label (e.g. "Other Technology").
+        state: State/jurisdiction of incorporation code or name (e.g. "DE").
+        days_back: Number of calendar days back from today (1-365).
+        max_items: Maximum filings to return (1-1000).
+    """
+    run_input = {
+        "keywords": keywords.strip(),
+        "industryGroup": industry_group.strip(),
+        "state": state.strip(),
+        "daysBack": min(max(int(days_back), 1), 365),
+        "maxItems": min(max(int(max_items), 1), 1000),
+    }
+    return _response("sec_form_d", _run_actor(ACTOR_SLUGS["sec_form_d"], run_input))
+
+
+@mcp.tool()
+def scrape_shopify_app_reviews(
+    app_slug: str = "judgeme",
+    rating_filter: int | None = None,
+    sort_by: str = "recent",
+    max_items: int = 25,
+) -> dict[str, Any]:
+    """Scrape public Shopify App Store reviews for a given app slug.
+
+    Args:
+        app_slug: Shopify App Store app slug (e.g. "judgeme", "loox") or full URL.
+        rating_filter: Optional exact star rating to keep (1-5).
+        sort_by: Review ordering, "recent" (newest) or "helpful" (relevance).
+        max_items: Maximum reviews to return (1-1000).
+    """
+    run_input: dict[str, Any] = {
+        "appSlug": (app_slug or "judgeme").strip(),
+        "sortBy": "helpful" if str(sort_by).lower() == "helpful" else "recent",
+        "maxItems": min(max(int(max_items), 1), 1000),
+    }
+    if rating_filter is not None:
+        rating_value = int(rating_filter)
+        if 1 <= rating_value <= 5:
+            run_input["ratingFilter"] = rating_value
+    return _response(
+        "shopify_app_reviews",
+        _run_actor(ACTOR_SLUGS["shopify_app_reviews"], run_input),
+    )
+
+
+def main() -> None:
+    """Run the MCP server over stdio (default transport)."""
+    mcp.run()
+
+
+if __name__ == "__main__":
+    main()

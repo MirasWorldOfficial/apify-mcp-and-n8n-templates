@@ -1,0 +1,113 @@
+name: Publish MCP Packages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "mcp-server/pyproject.toml"
+      - "mcp-server/openapp_apify_mcp/**"
+      - "npm-mcp/package.json"
+      - "npm-mcp/bin/**"
+      - ".github/workflows/publish-packages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  publish-pypi:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Read package version
+        id: version
+        working-directory: mcp-server
+        run: |
+          python -m pip install --quiet tomli
+          VERSION=$(python -c "import tomli; print(tomli.load(open('pyproject.toml','rb'))['project']['version'])")
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Check whether version already exists on PyPI
+        id: exists
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          CODE=$(curl -s -o /dev/null -w "%{http_code}" "https://pypi.org/pypi/openapp-apify-mcp/$VERSION/json")
+          if [ "$CODE" = "200" ]; then
+            echo "published=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "published=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Install build tools
+        if: steps.exists.outputs.published == 'false'
+        run: python -m pip install --upgrade build twine
+
+      - name: Build distribution
+        if: steps.exists.outputs.published == 'false'
+        working-directory: mcp-server
+        run: python -m build
+
+      - name: Publish to PyPI
+        if: steps.exists.outputs.published == 'false'
+        working-directory: mcp-server
+        env:
+          TWINE_USERNAME: __token__
+          TWINE_PASSWORD: ${{ secrets.PYPI_API_TOKEN }}
+        run: |
+          if [ -z "$TWINE_PASSWORD" ]; then
+            echo "PYPI_API_TOKEN secret not set; skipping PyPI publish."
+            exit 0
+          fi
+          python -m twine upload dist/* --skip-existing
+
+  publish-npm:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          registry-url: "https://registry.npmjs.org"
+
+      - name: Read package version
+        id: version
+        working-directory: npm-mcp
+        run: echo "version=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
+
+      - name: Check whether version already exists on npm
+        id: exists
+        working-directory: npm-mcp
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          if npm view "@mirasworldofficial/apify-mcp@$VERSION" version >/dev/null 2>&1; then
+            echo "published=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "published=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Publish to npm
+        if: steps.exists.outputs.published == 'false'
+        working-directory: npm-mcp
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          if [ -n "$NODE_AUTH_TOKEN" ]; then
+            npm publish --access public
+          else
+            npm publish --access public --provenance
+          fi

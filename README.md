@@ -20,6 +20,62 @@ Each folder contains:
 
 ## Quick start
 
+### 5-in-1 MCP server (`openapp-apify-mcp`)
+
+One MCP server exposing all five Actors as tools (`search_hn_hiring`, `search_sam_gov_contracts`, `search_yc_companies`, `search_sec_form_d`, `scrape_shopify_app_reviews`). All tools run the live `openapp/<slug>` Actors with your `APIFY_TOKEN`.
+
+**Run with `uvx` (zero install):**
+
+```bash
+export APIFY_TOKEN=YOUR_APIFY_API_TOKEN
+uvx openapp-apify-mcp
+```
+
+Claude Desktop / Cursor config:
+
+```json
+{
+  "mcpServers": {
+    "openapp-apify-mcp": {
+      "command": "uvx",
+      "args": ["openapp-apify-mcp"],
+      "env": { "APIFY_TOKEN": "YOUR_APIFY_API_TOKEN" }
+    }
+  }
+}
+```
+
+**Install with `pip`:**
+
+```bash
+pip install openapp-apify-mcp
+openapp-apify-mcp
+```
+
+**Run with `npx`:**
+
+```bash
+npx -y @mirasworldofficial/apify-mcp
+```
+
+```json
+{
+  "mcpServers": {
+    "openapp-apify-mcp": {
+      "command": "npx",
+      "args": ["-y", "@mirasworldofficial/apify-mcp"],
+      "env": { "APIFY_TOKEN": "YOUR_APIFY_API_TOKEN" }
+    }
+  }
+}
+```
+
+The npx wrapper launches `uvx openapp-apify-mcp` and falls back to `python -m openapp_apify_mcp`.
+
+**Glama.ai:** connect the repository `MirasWorldOfficial/apify-mcp-and-n8n-templates` (subdirectory `mcp-server`) or register the `uvx openapp-apify-mcp` command with `APIFY_TOKEN` set as a secret environment variable.
+
+**n8n:** use any Actor's `n8n-workflow.json` template below, or add the MCP server as an AI Agent tool in n8n. The `mcp-server/` folder also contains the publishable Python package (`pyproject.toml`) and `npm-mcp/` contains the `@mirasworldofficial/apify-mcp` wrapper. Version bumps auto-publish via `.github/workflows/publish-packages.yml`.
+
 ### MCP (Claude Desktop / Cursor)
 
 1. Create an [Apify API token](https://console.apify.com/settings/integrations).

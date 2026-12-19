@@ -1,0 +1,34 @@
+{
+  "name": "@mirasworldofficial/apify-mcp",
+  "version": "0.1.0",
+  "description": "Lightweight npx MCP server wrapper exposing five openapp Apify Actors (HN hiring, SAM.gov contracts, YC companies, SEC Form D, Shopify app reviews).",
+  "license": "MIT",
+  "type": "commonjs",
+  "bin": {
+    "openapp-apify-mcp": "bin/cli.js",
+    "apify-mcp": "bin/cli.js"
+  },
+  "files": [
+    "bin",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "apify",
+    "claude",
+    "cursor",
+    "n8n"
+  ],
+  "homepage": "https://github.com/MirasWorldOfficial/apify-mcp-and-n8n-templates",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MirasWorldOfficial/apify-mcp-and-n8n-templates.git"
+  },
+  "bugs": {
+    "url": "https://github.com/MirasWorldOfficial/apify-mcp-and-n8n-templates/issues"
+  }
+}
