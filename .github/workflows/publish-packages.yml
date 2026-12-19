@@ -11,12 +11,12 @@ on:
       - ".github/workflows/publish-packages.yml"
   workflow_dispatch:
 
-permissions:
-  contents: read
-
 jobs:
   publish-pypi:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -41,32 +41,25 @@ jobs:
         run: |
           CODE=$(curl -s -o /dev/null -w "%{http_code}" "https://pypi.org/pypi/openapp-apify-mcp/$VERSION/json")
           if [ "$CODE" = "200" ]; then
+            echo "openapp-apify-mcp==$VERSION already exists on PyPI; skipping publish."
             echo "published=true" >> "$GITHUB_OUTPUT"
           else
             echo "published=false" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Install build tools
-        if: steps.exists.outputs.published == 'false'
-        run: python -m pip install --upgrade build twine
-
       - name: Build distribution
         if: steps.exists.outputs.published == 'false'
         working-directory: mcp-server
-        run: python -m build
-
-      - name: Publish to PyPI
-        if: steps.exists.outputs.published == 'false'
-        working-directory: mcp-server
-        env:
-          TWINE_USERNAME: __token__
-          TWINE_PASSWORD: ${{ secrets.PYPI_API_TOKEN }}
         run: |
-          if [ -z "$TWINE_PASSWORD" ]; then
-            echo "PYPI_API_TOKEN secret not set; skipping PyPI publish."
-            exit 0
-          fi
-          python -m twine upload dist/* --skip-existing
+          python -m pip install --upgrade build
+          python -m build
+
+      - name: Publish to PyPI (OIDC Trusted Publishing)
+        if: steps.exists.outputs.published == 'false'
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: mcp-server/dist
+          skip-existing: true
 
   publish-npm:
     runs-on: ubuntu-latest
@@ -101,14 +94,7 @@ jobs:
             echo "published=false" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Publish to npm
+      - name: Publish to npm (OIDC Trusted Publishing)
         if: steps.exists.outputs.published == 'false'
         working-directory: npm-mcp
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: |
-          if [ -n "$NODE_AUTH_TOKEN" ]; then
-            npm publish --access public
-          else
-            npm publish --access public --provenance
-          fi
+        run: npm publish --provenance --access public
