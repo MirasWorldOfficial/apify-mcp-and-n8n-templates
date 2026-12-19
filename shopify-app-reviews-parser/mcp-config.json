@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "apify-shopify-app-reviews-parser": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@apify/actors-mcp-server",
+        "--actors",
+        "openapp/shopify-app-reviews-parser"
+      ],
+      "env": {
+        "APIFY_TOKEN": "YOUR_APIFY_API_TOKEN"
+      }
+    }
+  }
+}

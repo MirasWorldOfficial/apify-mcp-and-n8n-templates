@@ -16,6 +16,7 @@ Each folder contains:
 | **SAM.gov Federal Contract Opportunities Finder** | [openapp/sam-gov-contracts-finder](https://apify.com/openapp/sam-gov-contracts-finder) | Searches active U.S. federal contract opportunities on SAM.gov with no API key required and returns structured solicitation data. | [`sam-gov-contracts-finder/`](./sam-gov-contracts-finder/) |
 | **Y Combinator Companies Directory Scraper** | [openapp/yc-companies-directory](https://apify.com/openapp/yc-companies-directory) | Extracts public YC startup profiles with batch, industry, team size, hiring status, tags, and website links, with no API key required. | [`yc-companies-directory/`](./yc-companies-directory/) |
 | **SEC EDGAR Form D Startup Funding Filings Scraper** | [openapp/sec-edgar-form-d-filings](https://apify.com/openapp/sec-edgar-form-d-filings) | Extracts recent public SEC EDGAR Form D private offering filings with issuer, industry, offering amounts, first-sale status, and filing links, with no API key required. | [`sec-edgar-form-d-filings/`](./sec-edgar-form-d-filings/) |
+| **Shopify App Store Reviews Scraper** | [openapp/shopify-app-reviews-parser](https://apify.com/openapp/shopify-app-reviews-parser) | Extracts public Shopify App Store reviews with ratings, reviewer countries, review text, dates, time using app, and developer replies, with no API key required. | [`shopify-app-reviews-parser/`](./shopify-app-reviews-parser/) |
 
 ## Quick start
 
