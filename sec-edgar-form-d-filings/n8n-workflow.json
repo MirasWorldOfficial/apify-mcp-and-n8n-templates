@@ -1,0 +1,74 @@
+{
+  "name": "SEC EDGAR Form D Filings Scraper (Apify)",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "6e8f0a2b-4c6d-4e84-9f95-0a3b4c5d6e73",
+      "name": "When clicking \"Execute workflow\"",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/openapp~sec-edgar-form-d-filings/run-sync-get-dataset-items?token=YOUR_APIFY_API_TOKEN",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"keywords\": \"\",\n  \"industryGroup\": \"Other Technology\",\n  \"state\": \"DE\",\n  \"daysBack\": 7,\n  \"maxItems\": 25\n}",
+        "options": {
+          "timeout": 300000,
+          "response": {
+            "response": {
+              "neverError": false
+            }
+          }
+        }
+      },
+      "id": "7f9a1b3c-5d7e-4f95-8a06-1b4c5d6e7f84",
+      "name": "Apify: SEC Form D Filings",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 300]
+    }
+  ],
+  "connections": {
+    "When clicking \"Execute workflow\"": {
+      "main": [
+        [
+          {
+            "node": "Apify: SEC Form D Filings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": [
+    {
+      "name": "apify"
+    },
+    {
+      "name": "sec-edgar"
+    }
+  ]
+}
