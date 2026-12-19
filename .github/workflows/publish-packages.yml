@@ -88,16 +88,14 @@ jobs:
 
       - name: Read package version
         id: version
-        working-directory: npm-mcp
-        run: echo "version=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
+        run: echo "version=$(node -p "require('./npm-mcp/package.json').version")" >> "$GITHUB_OUTPUT"
 
       - name: Check whether version already exists on npm
         id: exists
-        working-directory: npm-mcp
-        env:
-          VERSION: ${{ steps.version.outputs.version }}
         run: |
+          VERSION=$(node -p "require('./npm-mcp/package.json').version")
           if npm view "@mirasworldofficial/apify-mcp@$VERSION" version >/dev/null 2>&1; then
+            echo "@mirasworldofficial/apify-mcp@$VERSION already exists on npm; skipping publish."
             echo "published=true" >> "$GITHUB_OUTPUT"
           else
             echo "published=false" >> "$GITHUB_OUTPUT"
