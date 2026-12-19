@@ -14,6 +14,7 @@ Each folder contains:
 | --- | --- | --- | --- |
 | **Hacker News Who Is Hiring Extractor** | [openapp/hn-hiring-extractor](https://apify.com/openapp/hn-hiring-extractor) | Turns the latest monthly "Ask HN: Who is hiring?" thread into a filterable dataset of structured job listings. | [`hn-hiring-extractor/`](./hn-hiring-extractor/) |
 | **SAM.gov Federal Contract Opportunities Finder** | [openapp/sam-gov-contracts-finder](https://apify.com/openapp/sam-gov-contracts-finder) | Searches active U.S. federal contract opportunities on SAM.gov with no API key required and returns structured solicitation data. | [`sam-gov-contracts-finder/`](./sam-gov-contracts-finder/) |
+| **Y Combinator Companies Directory Scraper** | [openapp/yc-companies-directory](https://apify.com/openapp/yc-companies-directory) | Extracts public YC startup profiles with batch, industry, team size, hiring status, tags, and website links, with no API key required. | [`yc-companies-directory/`](./yc-companies-directory/) |
 
 ## Quick start
 
