@@ -1,0 +1,36 @@
+# Apify MCP & n8n Templates
+
+Ready-to-paste **MCP (Claude Desktop / Cursor)** configs and **n8n workflow templates** for public [Apify Store](https://apify.com/store) Actors published by [openapp](https://apify.com/openapp).
+
+Each folder contains:
+
+- `README.md` — an SEO-friendly integration guide with Python and cURL examples
+- `mcp-config.json` — a paste-ready MCP server configuration for Claude Desktop / Cursor
+- `n8n-workflow.json` — an importable n8n workflow template that runs the Actor
+
+## Public Actors index
+
+| Actor | Apify Store | What it does | Template folder |
+| --- | --- | --- | --- |
+| **Hacker News Who Is Hiring Extractor** | [openapp/hn-hiring-extractor](https://apify.com/openapp/hn-hiring-extractor) | Turns the latest monthly "Ask HN: Who is hiring?" thread into a filterable dataset of structured job listings. | [`hn-hiring-extractor/`](./hn-hiring-extractor/) |
+
+## Quick start
+
+### MCP (Claude Desktop / Cursor)
+
+1. Create an [Apify API token](https://console.apify.com/settings/integrations).
+2. Copy the matching `mcp-config.json` into your client's MCP configuration.
+3. Replace `YOUR_APIFY_API_TOKEN` with your token and restart the client.
+
+Local stdio uses the official [`@apify/actors-mcp-server`](https://www.npmjs.com/package/@apify/actors-mcp-server) (Node.js 22+). Hosted remote MCP is also available at `https://mcp.apify.com`.
+
+### n8n
+
+1. Open your n8n workflow canvas.
+2. Choose **Import from File** and select the Actor's `n8n-workflow.json`.
+3. Replace `YOUR_APIFY_API_TOKEN` in the HTTP Request node URL with your Apify API token.
+4. Adjust the input JSON in the HTTP Request node and execute the workflow.
+
+## Disclaimer
+
+> **Disclaimer:** These templates only call publicly available Apify Actors that collect publicly available data. Users are solely responsible for complying with the target website's Terms of Service and applicable data privacy laws.

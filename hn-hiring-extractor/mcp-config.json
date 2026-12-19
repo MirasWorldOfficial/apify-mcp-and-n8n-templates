@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "apify-hn-hiring-extractor": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@apify/actors-mcp-server",
+        "--actors",
+        "openapp/hn-hiring-extractor"
+      ],
+      "env": {
+        "APIFY_TOKEN": "YOUR_APIFY_API_TOKEN"
+      }
+    }
+  }
+}
