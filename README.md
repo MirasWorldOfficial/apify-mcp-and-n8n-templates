@@ -20,13 +20,14 @@ Each folder contains:
 | **Shopify App Store Reviews Scraper** | [Apify Store](https://apify.com/openapp/shopify-app-reviews-parser) | Extracts public Shopify App Store reviews with ratings, reviewer countries, review text, dates, time using app, and developer replies, with no API key required. | [`shopify-app-reviews-parser/`](./shopify-app-reviews-parser/) |
 | **Product Hunt Daily Launches Scraper** | Coming Soon on Apify (Live Now on RapidAPI) | Extracts public Product Hunt daily launches with product name, tagline, description, upvotes, comments, topics, launch date, website URL, and makers, with no API key required. | [`product-hunt-daily-launches/`](./product-hunt-daily-launches/) |
 | **GitHub Trending Repositories Scraper** | Coming Soon on Apify (Live Now on RapidAPI) | Extracts public GitHub Trending repositories for any language and daily, weekly, or monthly period with owner, stars, forks, language, description, and builders, with no API key required. | [`github-trending-repos-scraper/`](./github-trending-repos-scraper/) |
+| **USPTO Trademark Filings Search Scraper** | Coming Soon on Apify (Live Now on RapidAPI) | Searches public USPTO trademark applications and registrations by keyword, owner, or status with serial numbers, mark text, dates, classes, goods and services, and TSDR links, with no API key required. | [`uspto-trademark-filings-search/`](./uspto-trademark-filings-search/) |
 <!-- ACTOR_TABLE_END -->
 
 ## Quick start
 
-### 7-in-1 MCP server (`openapp-apify-mcp`)
+### 8-in-1 MCP server (`openapp-apify-mcp`)
 
-One MCP server exposing all seven Actors as tools (`search_hn_hiring`, `search_sam_gov_contracts`, `search_yc_companies`, `search_sec_form_d`, `scrape_shopify_app_reviews`, `search_product_hunt_launches`, `search_github_trending`). All tools run the live `openapp/<slug>` Actors with your `APIFY_TOKEN`.
+One MCP server exposing all eight Actors as tools (`search_hn_hiring`, `search_sam_gov_contracts`, `search_yc_companies`, `search_sec_form_d`, `scrape_shopify_app_reviews`, `search_product_hunt_launches`, `search_github_trending`, `search_uspto_trademarks`). All tools run the live `openapp/<slug>` Actors with your `APIFY_TOKEN`.
 
 **Run with `uvx` (zero install):**
 

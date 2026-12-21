@@ -1,6 +1,6 @@
 """openapp-apify-mcp MCP server.
 
-Exposes seven MCP tools that run our live public Apify Actors in the
+Exposes eight MCP tools that run our live public Apify Actors in the
 ``openapp`` namespace using the caller's ``APIFY_TOKEN`` environment variable.
 """
 
@@ -24,6 +24,7 @@ ACTOR_SLUGS: dict[str, str] = {
     "shopify_app_reviews": "shopify-app-reviews-parser",
     "product_hunt_daily_launches": "product-hunt-daily-launches",
     "github_trending": "github-trending-repos-scraper",
+    "uspto_trademarks": "uspto-trademark-filings-search",
 }
 
 mcp = FastMCP(
@@ -32,8 +33,8 @@ mcp = FastMCP(
         "Search public data using the openapp Apify Actors: Hacker News Who Is "
         "Hiring listings, SAM.gov federal contract opportunities, Y Combinator "
         "companies, SEC EDGAR Form D filings, Shopify App Store reviews, "
-        "Product Hunt daily launches, and GitHub trending repositories. "
-        "Requires the APIFY_TOKEN environment variable."
+        "Product Hunt daily launches, GitHub trending repositories, and USPTO "
+        "trademark filings. Requires the APIFY_TOKEN environment variable."
     ),
 )
 
@@ -266,6 +267,36 @@ def search_github_trending(
     return _response(
         "github_trending",
         _run_actor(ACTOR_SLUGS["github_trending"], run_input),
+    )
+
+
+@mcp.tool()
+def search_uspto_trademarks(
+    keywords: str = "",
+    owner_name: str = "",
+    status_filter: str = "",
+    max_items: int = 25,
+) -> dict[str, Any]:
+    """Search public USPTO trademark applications and registrations (no API key required).
+
+    Args:
+        keywords: Optional mark keywords (e.g. "AI", "OPENAI"); defaults to "AI" when no filters are supplied.
+        owner_name: Optional trademark owner name to filter by (e.g. "OpenAI", "Nike").
+        status_filter: Optional "live"/"dead" or case-insensitive status text (e.g. "registered", "abandoned").
+        max_items: Maximum trademark records to return (1-1000).
+    """
+    run_input: dict[str, Any] = {
+        "maxItems": min(max(int(max_items), 1), 1000),
+    }
+    if keywords and str(keywords).strip():
+        run_input["keywords"] = str(keywords).strip()
+    if owner_name and str(owner_name).strip():
+        run_input["ownerName"] = str(owner_name).strip()
+    if status_filter and str(status_filter).strip():
+        run_input["statusFilter"] = str(status_filter).strip()
+    return _response(
+        "uspto_trademarks",
+        _run_actor(ACTOR_SLUGS["uspto_trademarks"], run_input),
     )
 
 

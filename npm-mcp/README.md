@@ -25,6 +25,7 @@ Lightweight `npx` wrapper for the [openapp-apify-mcp](../mcp-server/) Python MCP
 - `scrape_shopify_app_reviews` → `openapp/shopify-app-reviews-parser`
 - `search_product_hunt_launches` → `openapp/product-hunt-daily-launches`
 - `search_github_trending` → `openapp/github-trending-repos-scraper`
+- `search_uspto_trademarks` → `openapp/uspto-trademark-filings-search`
 
 ## Requirements
 
