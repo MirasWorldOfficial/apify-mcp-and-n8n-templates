@@ -23,6 +23,7 @@ Lightweight `npx` wrapper for the [openapp-apify-mcp](../mcp-server/) Python MCP
 - `search_yc_companies` → `openapp/yc-companies-directory`
 - `search_sec_form_d` → `openapp/sec-edgar-form-d-filings`
 - `scrape_shopify_app_reviews` → `openapp/shopify-app-reviews-parser`
+- `search_product_hunt_launches` → `openapp/product-hunt-daily-launches`
 
 ## Requirements
 

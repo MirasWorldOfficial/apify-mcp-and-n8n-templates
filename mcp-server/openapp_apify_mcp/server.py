@@ -1,6 +1,6 @@
 """openapp-apify-mcp MCP server.
 
-Exposes five MCP tools that run our live public Apify Actors in the
+Exposes six MCP tools that run our live public Apify Actors in the
 ``openapp`` namespace using the caller's ``APIFY_TOKEN`` environment variable.
 """
 
@@ -22,6 +22,7 @@ ACTOR_SLUGS: dict[str, str] = {
     "yc_companies": "yc-companies-directory",
     "sec_form_d": "sec-edgar-form-d-filings",
     "shopify_app_reviews": "shopify-app-reviews-parser",
+    "product_hunt_daily_launches": "product-hunt-daily-launches",
 }
 
 mcp = FastMCP(
@@ -29,8 +30,9 @@ mcp = FastMCP(
     instructions=(
         "Search public data using the openapp Apify Actors: Hacker News Who Is "
         "Hiring listings, SAM.gov federal contract opportunities, Y Combinator "
-        "companies, SEC EDGAR Form D filings, and Shopify App Store reviews. "
-        "Requires the APIFY_TOKEN environment variable."
+        "companies, SEC EDGAR Form D filings, Shopify App Store reviews, and "
+        "Product Hunt daily launches. Requires the APIFY_TOKEN environment "
+        "variable."
     ),
 )
 
@@ -203,6 +205,35 @@ def scrape_shopify_app_reviews(
     return _response(
         "shopify_app_reviews",
         _run_actor(ACTOR_SLUGS["shopify_app_reviews"], run_input),
+    )
+
+
+@mcp.tool()
+def search_product_hunt_launches(
+    date: str = "",
+    topic: str = "",
+    min_upvotes: int = 0,
+    max_items: int = 25,
+) -> dict[str, Any]:
+    """Scrape public Product Hunt daily launches (no API key required).
+
+    Args:
+        date: Optional leaderboard date in YYYY-MM-DD format; omit for the latest day.
+        topic: Optional Product Hunt topic slug or name to keep (e.g. "artificial-intelligence").
+        min_upvotes: Minimum public upvote score to keep (0 disables the filter).
+        max_items: Maximum launches to return (1-1000).
+    """
+    run_input: dict[str, Any] = {
+        "minUpvotes": max(0, int(min_upvotes)),
+        "maxItems": min(max(int(max_items), 1), 1000),
+    }
+    if date and str(date).strip():
+        run_input["date"] = str(date).strip()
+    if topic and str(topic).strip():
+        run_input["topic"] = str(topic).strip()
+    return _response(
+        "product_hunt_daily_launches",
+        _run_actor(ACTOR_SLUGS["product_hunt_daily_launches"], run_input),
     )
 
 

@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "apify-product-hunt-daily-launches": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@apify/actors-mcp-server",
+        "--actors",
+        "openapp/product-hunt-daily-launches"
+      ],
+      "env": {
+        "APIFY_TOKEN": "YOUR_APIFY_API_TOKEN"
+      }
+    }
+  }
+}

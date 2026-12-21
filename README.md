@@ -17,12 +17,13 @@ Each folder contains:
 | **Y Combinator Companies Directory Scraper** | [openapp/yc-companies-directory](https://apify.com/openapp/yc-companies-directory) | Extracts public YC startup profiles with batch, industry, team size, hiring status, tags, and website links, with no API key required. | [`yc-companies-directory/`](./yc-companies-directory/) |
 | **SEC EDGAR Form D Startup Funding Filings Scraper** | [openapp/sec-edgar-form-d-filings](https://apify.com/openapp/sec-edgar-form-d-filings) | Extracts recent public SEC EDGAR Form D private offering filings with issuer, industry, offering amounts, first-sale status, and filing links, with no API key required. | [`sec-edgar-form-d-filings/`](./sec-edgar-form-d-filings/) |
 | **Shopify App Store Reviews Scraper** | [openapp/shopify-app-reviews-parser](https://apify.com/openapp/shopify-app-reviews-parser) | Extracts public Shopify App Store reviews with ratings, reviewer countries, review text, dates, time using app, and developer replies, with no API key required. | [`shopify-app-reviews-parser/`](./shopify-app-reviews-parser/) |
+| **Product Hunt Daily Launches Scraper** | [openapp/product-hunt-daily-launches](https://apify.com/openapp/product-hunt-daily-launches) | Extracts public Product Hunt daily launches with product name, tagline, description, upvotes, comments, topics, launch date, website URL, and makers, with no API key required. | [`product-hunt-daily-launches/`](./product-hunt-daily-launches/) |
 
 ## Quick start
 
-### 5-in-1 MCP server (`openapp-apify-mcp`)
+### 6-in-1 MCP server (`openapp-apify-mcp`)
 
-One MCP server exposing all five Actors as tools (`search_hn_hiring`, `search_sam_gov_contracts`, `search_yc_companies`, `search_sec_form_d`, `scrape_shopify_app_reviews`). All tools run the live `openapp/<slug>` Actors with your `APIFY_TOKEN`.
+One MCP server exposing all six Actors as tools (`search_hn_hiring`, `search_sam_gov_contracts`, `search_yc_companies`, `search_sec_form_d`, `scrape_shopify_app_reviews`, `search_product_hunt_launches`). All tools run the live `openapp/<slug>` Actors with your `APIFY_TOKEN`.
 
 **Run with `uvx` (zero install):**
 
