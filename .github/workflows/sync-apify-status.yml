@@ -39,7 +39,7 @@ jobs:
           END = "<!-- ACTOR_TABLE_END -->"
           API = "https://api.apify.com/v2/acts/openapp~{}"
           STORE_LINK = "[Apify Store](https://apify.com/openapp/{})"
-          COMING_SOON = "Coming Soon on Apify (Live Now on RapidAPI)"
+          COMING_SOON = "Coming Soon on Apify (Live Now on RapidAPI & Zyla)"
           ROW_RE = re.compile(r"^\|(.*)\|\s*$")
           SEP_RE = re.compile(r"^:?-{3,}:?$")
           FOLDER_RE = re.compile(r"\]\(\./([a-z0-9][a-z0-9-]*)/?\)")
