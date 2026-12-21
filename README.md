@@ -18,12 +18,13 @@ Each folder contains:
 | **SEC EDGAR Form D Startup Funding Filings Scraper** | [openapp/sec-edgar-form-d-filings](https://apify.com/openapp/sec-edgar-form-d-filings) | Extracts recent public SEC EDGAR Form D private offering filings with issuer, industry, offering amounts, first-sale status, and filing links, with no API key required. | [`sec-edgar-form-d-filings/`](./sec-edgar-form-d-filings/) |
 | **Shopify App Store Reviews Scraper** | [openapp/shopify-app-reviews-parser](https://apify.com/openapp/shopify-app-reviews-parser) | Extracts public Shopify App Store reviews with ratings, reviewer countries, review text, dates, time using app, and developer replies, with no API key required. | [`shopify-app-reviews-parser/`](./shopify-app-reviews-parser/) |
 | **Product Hunt Daily Launches Scraper** | [openapp/product-hunt-daily-launches](https://apify.com/openapp/product-hunt-daily-launches) | Extracts public Product Hunt daily launches with product name, tagline, description, upvotes, comments, topics, launch date, website URL, and makers, with no API key required. | [`product-hunt-daily-launches/`](./product-hunt-daily-launches/) |
+| **GitHub Trending Repositories Scraper** | [openapp/github-trending-repos-scraper](https://apify.com/openapp/github-trending-repos-scraper) | Extracts public GitHub Trending repositories for any language and daily, weekly, or monthly period with owner, stars, forks, language, description, and builders, with no API key required. | [`github-trending-repos-scraper/`](./github-trending-repos-scraper/) |
 
 ## Quick start
 
-### 6-in-1 MCP server (`openapp-apify-mcp`)
+### 7-in-1 MCP server (`openapp-apify-mcp`)
 
-One MCP server exposing all six Actors as tools (`search_hn_hiring`, `search_sam_gov_contracts`, `search_yc_companies`, `search_sec_form_d`, `scrape_shopify_app_reviews`, `search_product_hunt_launches`). All tools run the live `openapp/<slug>` Actors with your `APIFY_TOKEN`.
+One MCP server exposing all seven Actors as tools (`search_hn_hiring`, `search_sam_gov_contracts`, `search_yc_companies`, `search_sec_form_d`, `scrape_shopify_app_reviews`, `search_product_hunt_launches`, `search_github_trending`). All tools run the live `openapp/<slug>` Actors with your `APIFY_TOKEN`.
 
 **Run with `uvx` (zero install):**
 

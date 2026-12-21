@@ -1,6 +1,6 @@
 """openapp-apify-mcp MCP server.
 
-Exposes six MCP tools that run our live public Apify Actors in the
+Exposes seven MCP tools that run our live public Apify Actors in the
 ``openapp`` namespace using the caller's ``APIFY_TOKEN`` environment variable.
 """
 
@@ -23,6 +23,7 @@ ACTOR_SLUGS: dict[str, str] = {
     "sec_form_d": "sec-edgar-form-d-filings",
     "shopify_app_reviews": "shopify-app-reviews-parser",
     "product_hunt_daily_launches": "product-hunt-daily-launches",
+    "github_trending": "github-trending-repos-scraper",
 }
 
 mcp = FastMCP(
@@ -30,9 +31,9 @@ mcp = FastMCP(
     instructions=(
         "Search public data using the openapp Apify Actors: Hacker News Who Is "
         "Hiring listings, SAM.gov federal contract opportunities, Y Combinator "
-        "companies, SEC EDGAR Form D filings, Shopify App Store reviews, and "
-        "Product Hunt daily launches. Requires the APIFY_TOKEN environment "
-        "variable."
+        "companies, SEC EDGAR Form D filings, Shopify App Store reviews, "
+        "Product Hunt daily launches, and GitHub trending repositories. "
+        "Requires the APIFY_TOKEN environment variable."
     ),
 )
 
@@ -234,6 +235,37 @@ def search_product_hunt_launches(
     return _response(
         "product_hunt_daily_launches",
         _run_actor(ACTOR_SLUGS["product_hunt_daily_launches"], run_input),
+    )
+
+
+@mcp.tool()
+def search_github_trending(
+    language: str = "",
+    since: str = "daily",
+    min_stars: int = 0,
+    max_items: int = 25,
+) -> dict[str, Any]:
+    """Scrape public GitHub Trending repositories (no API key required).
+
+    Args:
+        language: Optional GitHub Trending language path (e.g. "python", "typescript", "c++").
+        since: Trending period: "daily", "weekly", or "monthly".
+        min_stars: Minimum total GitHub stars to keep (0 disables the filter).
+        max_items: Maximum repositories to return (1-1000).
+    """
+    normalized_since = str(since or "daily").strip().lower()
+    if normalized_since not in {"daily", "weekly", "monthly"}:
+        normalized_since = "daily"
+    run_input: dict[str, Any] = {
+        "since": normalized_since,
+        "minStars": max(0, int(min_stars)),
+        "maxItems": min(max(int(max_items), 1), 1000),
+    }
+    if language and str(language).strip():
+        run_input["language"] = str(language).strip()
+    return _response(
+        "github_trending",
+        _run_actor(ACTOR_SLUGS["github_trending"], run_input),
     )
 
 

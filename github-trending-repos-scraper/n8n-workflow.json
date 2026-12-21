@@ -1,0 +1,77 @@
+{
+  "name": "GitHub Trending Repositories Scraper (Apify)",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "7c4e2a91-3b6d-4f85-a2c7-9d1e4f6a8b20",
+      "name": "When clicking \"Execute workflow\"",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/openapp~github-trending-repos-scraper/run-sync-get-dataset-items?token=YOUR_APIFY_API_TOKEN",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"language\": \"python\",\n  \"since\": \"weekly\",\n  \"minStars\": 20000,\n  \"maxItems\": 25\n}",
+        "options": {
+          "timeout": 300000,
+          "response": {
+            "response": {
+              "neverError": false
+            }
+          }
+        }
+      },
+      "id": "8d5f3b02-4c7e-4a96-b3d8-ae2f5a7b9c31",
+      "name": "Apify: GitHub Trending Repositories",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 300]
+    }
+  ],
+  "connections": {
+    "When clicking \"Execute workflow\"": {
+      "main": [
+        [
+          {
+            "node": "Apify: GitHub Trending Repositories",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": [
+    {
+      "name": "apify"
+    },
+    {
+      "name": "github"
+    },
+    {
+      "name": "trending"
+    }
+  ]
+}

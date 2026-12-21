@@ -1,6 +1,6 @@
 # openapp-apify-mcp
 
-MCP server exposing six public [Apify Actors](https://apify.com/openapp) as MCP tools:
+MCP server exposing seven public [Apify Actors](https://apify.com/openapp) as MCP tools:
 
 | MCP tool | Apify Actor |
 | --- | --- |
@@ -10,6 +10,7 @@ MCP server exposing six public [Apify Actors](https://apify.com/openapp) as MCP 
 | `search_sec_form_d` | [`openapp/sec-edgar-form-d-filings`](https://apify.com/openapp/sec-edgar-form-d-filings) |
 | `scrape_shopify_app_reviews` | [`openapp/shopify-app-reviews-parser`](https://apify.com/openapp/shopify-app-reviews-parser) |
 | `search_product_hunt_launches` | [`openapp/product-hunt-daily-launches`](https://apify.com/openapp/product-hunt-daily-launches) |
+| `search_github_trending` | [`openapp/github-trending-repos-scraper`](https://apify.com/openapp/github-trending-repos-scraper) |
 
 ## Requirements
 
