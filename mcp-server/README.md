@@ -1,6 +1,6 @@
 # openapp-apify-mcp
 
-MCP server exposing eight public [Apify Actors](https://apify.com/openapp) as MCP tools:
+MCP server exposing nine public [Apify Actors](https://apify.com/openapp) as MCP tools:
 
 | MCP tool | Apify Actor |
 | --- | --- |
@@ -12,6 +12,7 @@ MCP server exposing eight public [Apify Actors](https://apify.com/openapp) as MC
 | `search_product_hunt_launches` | [`openapp/product-hunt-daily-launches`](https://apify.com/openapp/product-hunt-daily-launches) |
 | `search_github_trending` | [`openapp/github-trending-repos-scraper`](https://apify.com/openapp/github-trending-repos-scraper) |
 | `search_uspto_trademarks` | [`openapp/uspto-trademark-filings-search`](https://apify.com/openapp/uspto-trademark-filings-search) |
+| `search_clinical_trials` | [`openapp/clinical-trials-finder`](https://apify.com/openapp/clinical-trials-finder) |
 
 ## Requirements
 

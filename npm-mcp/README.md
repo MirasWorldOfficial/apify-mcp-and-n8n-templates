@@ -26,6 +26,7 @@ Lightweight `npx` wrapper for the [openapp-apify-mcp](../mcp-server/) Python MCP
 - `search_product_hunt_launches` → `openapp/product-hunt-daily-launches`
 - `search_github_trending` → `openapp/github-trending-repos-scraper`
 - `search_uspto_trademarks` → `openapp/uspto-trademark-filings-search`
+- `search_clinical_trials` → `openapp/clinical-trials-finder`
 
 ## Requirements
 

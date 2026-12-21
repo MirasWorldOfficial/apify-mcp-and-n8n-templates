@@ -1,6 +1,6 @@
 """openapp-apify-mcp MCP server.
 
-Exposes eight MCP tools that run our live public Apify Actors in the
+Exposes nine MCP tools that run our live public Apify Actors in the
 ``openapp`` namespace using the caller's ``APIFY_TOKEN`` environment variable.
 """
 
@@ -25,6 +25,7 @@ ACTOR_SLUGS: dict[str, str] = {
     "product_hunt_daily_launches": "product-hunt-daily-launches",
     "github_trending": "github-trending-repos-scraper",
     "uspto_trademarks": "uspto-trademark-filings-search",
+    "clinical_trials": "clinical-trials-finder",
 }
 
 mcp = FastMCP(
@@ -33,8 +34,9 @@ mcp = FastMCP(
         "Search public data using the openapp Apify Actors: Hacker News Who Is "
         "Hiring listings, SAM.gov federal contract opportunities, Y Combinator "
         "companies, SEC EDGAR Form D filings, Shopify App Store reviews, "
-        "Product Hunt daily launches, GitHub trending repositories, and USPTO "
-        "trademark filings. Requires the APIFY_TOKEN environment variable."
+        "Product Hunt daily launches, GitHub trending repositories, USPTO "
+        "trademark filings, and ClinicalTrials.gov clinical trials. "
+        "Requires the APIFY_TOKEN environment variable."
     ),
 )
 
@@ -297,6 +299,40 @@ def search_uspto_trademarks(
     return _response(
         "uspto_trademarks",
         _run_actor(ACTOR_SLUGS["uspto_trademarks"], run_input),
+    )
+
+
+@mcp.tool()
+def search_clinical_trials(
+    condition: str = "",
+    intervention: str = "",
+    status: str = "",
+    sponsor: str = "",
+    max_items: int = 25,
+) -> dict[str, Any]:
+    """Search public ClinicalTrials.gov clinical study records (no API key required).
+
+    Args:
+        condition: Optional condition or disease (e.g. "oncology", "diabetes"); defaults to "oncology" when no filters are supplied.
+        intervention: Optional drug, device, procedure, or intervention name (e.g. "pembrolizumab").
+        status: Optional official overall status or comma-separated statuses (e.g. "RECRUITING" or "RECRUITING, COMPLETED").
+        sponsor: Optional lead sponsor or collaborator name (e.g. "Pfizer").
+        max_items: Maximum clinical study records to return (1-1000).
+    """
+    run_input: dict[str, Any] = {
+        "maxItems": min(max(int(max_items), 1), 1000),
+    }
+    if condition and str(condition).strip():
+        run_input["condition"] = str(condition).strip()
+    if intervention and str(intervention).strip():
+        run_input["intervention"] = str(intervention).strip()
+    if status and str(status).strip():
+        run_input["status"] = str(status).strip()
+    if sponsor and str(sponsor).strip():
+        run_input["sponsor"] = str(sponsor).strip()
+    return _response(
+        "clinical_trials",
+        _run_actor(ACTOR_SLUGS["clinical_trials"], run_input),
     )
 
 
