@@ -1,0 +1,77 @@
+{
+  "name": "Federal Register Regulations Tracker (Apify)",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "6f0c5d23-8a4e-4f97-9c3d-1e2b7a8f4c10",
+      "name": "When clicking \"Execute workflow\"",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/openapp~federal-register-regulations-tracker/run-sync-get-dataset-items?token=YOUR_APIFY_API_TOKEN",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"keywords\": \"artificial intelligence\",\n  \"agency\": \"securities-and-exchange-commission\",\n  \"documentType\": \"PRORULE\",\n  \"daysBack\": 30,\n  \"maxItems\": 25\n}",
+        "options": {
+          "timeout": 300000,
+          "response": {
+            "response": {
+              "neverError": false
+            }
+          }
+        }
+      },
+      "id": "7a1d6e34-9b5f-4a08-ad4e-2f3c8b9a5d21",
+      "name": "Apify: Federal Register Regulations Search",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 300]
+    }
+  ],
+  "connections": {
+    "When clicking \"Execute workflow\"": {
+      "main": [
+        [
+          {
+            "node": "Apify: Federal Register Regulations Search",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": [
+    {
+      "name": "apify"
+    },
+    {
+      "name": "federal-register"
+    },
+    {
+      "name": "regulations"
+    }
+  ]
+}

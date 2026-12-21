@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "apify-federal-register-regulations-tracker": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@apify/actors-mcp-server",
+        "--actors",
+        "openapp/federal-register-regulations-tracker"
+      ],
+      "env": {
+        "APIFY_TOKEN": "YOUR_APIFY_API_TOKEN"
+      }
+    }
+  }
+}

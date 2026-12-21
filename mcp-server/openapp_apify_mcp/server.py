@@ -1,6 +1,6 @@
 """openapp-apify-mcp MCP server.
 
-Exposes nine MCP tools that run our live public Apify Actors in the
+Exposes ten MCP tools that run our live public Apify Actors in the
 ``openapp`` namespace using the caller's ``APIFY_TOKEN`` environment variable.
 """
 
@@ -26,6 +26,7 @@ ACTOR_SLUGS: dict[str, str] = {
     "github_trending": "github-trending-repos-scraper",
     "uspto_trademarks": "uspto-trademark-filings-search",
     "clinical_trials": "clinical-trials-finder",
+    "federal_register": "federal-register-regulations-tracker",
 }
 
 mcp = FastMCP(
@@ -35,7 +36,8 @@ mcp = FastMCP(
         "Hiring listings, SAM.gov federal contract opportunities, Y Combinator "
         "companies, SEC EDGAR Form D filings, Shopify App Store reviews, "
         "Product Hunt daily launches, GitHub trending repositories, USPTO "
-        "trademark filings, and ClinicalTrials.gov clinical trials. "
+        "trademark filings, ClinicalTrials.gov clinical trials, and Federal "
+        "Register regulatory documents. "
         "Requires the APIFY_TOKEN environment variable."
     ),
 )
@@ -333,6 +335,39 @@ def search_clinical_trials(
     return _response(
         "clinical_trials",
         _run_actor(ACTOR_SLUGS["clinical_trials"], run_input),
+    )
+
+
+@mcp.tool()
+def search_federal_register(
+    keywords: str = "",
+    agency: str = "",
+    document_type: str = "",
+    days_back: int = 30,
+    max_items: int = 25,
+) -> dict[str, Any]:
+    """Search public Federal Register rules, proposed rules, executive orders, and notices (no API key required).
+
+    Args:
+        keywords: Optional full-text keywords (e.g. "artificial intelligence", "data privacy").
+        agency: Optional agency slug, name, or Federal Register agency URL (e.g. "securities-and-exchange-commission").
+        document_type: Optional type: "RULE" (final rules), "PRORULE" (proposed rules), "NOTICE" (agency notices), or "PRESDOCU" (presidential documents and executive orders).
+        days_back: Publication lookback window in calendar days (1-3650).
+        max_items: Maximum Federal Register document records to return (1-1000).
+    """
+    run_input: dict[str, Any] = {
+        "daysBack": min(max(int(days_back), 1), 3650),
+        "maxItems": min(max(int(max_items), 1), 1000),
+    }
+    if keywords and str(keywords).strip():
+        run_input["keywords"] = str(keywords).strip()
+    if agency and str(agency).strip():
+        run_input["agency"] = str(agency).strip()
+    if document_type and str(document_type).strip():
+        run_input["documentType"] = str(document_type).strip()
+    return _response(
+        "federal_register",
+        _run_actor(ACTOR_SLUGS["federal_register"], run_input),
     )
 
 

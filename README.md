@@ -22,13 +22,14 @@ Each folder contains:
 | **GitHub Trending Repositories Scraper** | Coming Soon on Apify (Live Now on RapidAPI) | Extracts public GitHub Trending repositories for any language and daily, weekly, or monthly period with owner, stars, forks, language, description, and builders, with no API key required. | [`github-trending-repos-scraper/`](./github-trending-repos-scraper/) |
 | **USPTO Trademark Filings Search Scraper** | Coming Soon on Apify (Live Now on RapidAPI) | Searches public USPTO trademark applications and registrations by keyword, owner, or status with serial numbers, mark text, dates, classes, goods and services, and TSDR links, with no API key required. | [`uspto-trademark-filings-search/`](./uspto-trademark-filings-search/) |
 | **ClinicalTrials.gov Clinical Trials Scraper** | Coming Soon on Apify (Live Now on RapidAPI) | Searches public ClinicalTrials.gov studies by condition, intervention, status, or sponsor with NCT IDs, phases, sponsors, sites, and dates, with no API key required. | [`clinical-trials-finder/`](./clinical-trials-finder/) |
+| **Federal Register Regulations Tracker Scraper** | Coming Soon on Apify (Live Now on RapidAPI) | Searches public Federal Register rules, proposed rules, executive orders, and agency notices by keyword, agency, type, and date with document numbers, abstracts, agencies, dates, citations, and links, with no API key required. | [`federal-register-regulations-tracker/`](./federal-register-regulations-tracker/) |
 <!-- ACTOR_TABLE_END -->
 
 ## Quick start
 
-### 9-in-1 MCP server (`openapp-apify-mcp`)
+### 10-in-1 MCP server (`openapp-apify-mcp`)
 
-One MCP server exposing all nine Actors as tools (`search_hn_hiring`, `search_sam_gov_contracts`, `search_yc_companies`, `search_sec_form_d`, `scrape_shopify_app_reviews`, `search_product_hunt_launches`, `search_github_trending`, `search_uspto_trademarks`, `search_clinical_trials`). All tools run the live `openapp/<slug>` Actors with your `APIFY_TOKEN`.
+One MCP server exposing all ten Actors as tools (`search_hn_hiring`, `search_sam_gov_contracts`, `search_yc_companies`, `search_sec_form_d`, `scrape_shopify_app_reviews`, `search_product_hunt_launches`, `search_github_trending`, `search_uspto_trademarks`, `search_clinical_trials`, `search_federal_register`). All tools run the live `openapp/<slug>` Actors with your `APIFY_TOKEN`.
 
 **Run with `uvx` (zero install):**
 
