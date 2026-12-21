@@ -1,0 +1,165 @@
+name: Sync Apify Store Status
+
+on:
+  schedule:
+    - cron: "0 */6 * * *"
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-apify-status
+  cancel-in-progress: true
+
+jobs:
+  sync-status:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Check public Apify endpoints and update README status table
+        run: |
+          python3 - <<'PY'
+          import json
+          import re
+          import sys
+          import time
+          import urllib.error
+          import urllib.request
+          from pathlib import Path
+
+          README = Path("README.md")
+          START = "<!-- ACTOR_TABLE_START -->"
+          END = "<!-- ACTOR_TABLE_END -->"
+          API = "https://api.apify.com/v2/acts/openapp~{}"
+          STORE_LINK = "[Apify Store](https://apify.com/openapp/{})"
+          COMING_SOON = "Coming Soon on Apify (Live Now on RapidAPI)"
+          ROW_RE = re.compile(r"^\|(.*)\|\s*$")
+          SEP_RE = re.compile(r"^:?-{3,}:?$")
+          FOLDER_RE = re.compile(r"\]\(\./([a-z0-9][a-z0-9-]*)/?\)")
+          STORE_RE = re.compile(r"openapp/([a-z0-9][a-z0-9-]*)")
+
+          def strip_eol(line):
+              body = line.rstrip("\r\n")
+              return body, line[len(body):]
+
+          def cells_of(line):
+              m = ROW_RE.match(line.strip())
+              if not m:
+                  return None
+              return [c.strip() for c in m.group(1).split("|")]
+
+          def is_header(cells):
+              if not cells:
+                  return True
+              if cells[0].lower() == "actor":
+                  return True
+              return all(SEP_RE.match(c.replace(" ", "")) for c in cells if c)
+
+          def slug_of(cells):
+              for idx in (3, 1):
+                  if idx >= len(cells):
+                      continue
+                  for regex in (FOLDER_RE, STORE_RE):
+                      found = regex.search(cells[idx])
+                      if found:
+                          return found.group(1)
+              return None
+
+          def check_public(slug):
+              url = API.format(slug)
+              req = urllib.request.Request(url, headers={"User-Agent": "AutoApify-StoreStatusSync/1.0"})
+              detail = ""
+              for attempt in range(3):
+                  try:
+                      with urllib.request.urlopen(req, timeout=20) as resp:
+                          payload = json.loads(resp.read().decode("utf-8"))
+                          data = payload.get("data", {}) if isinstance(payload, dict) else {}
+                          return bool(data.get("isPublic", False)), "HTTP 200"
+                  except urllib.error.HTTPError as exc:
+                      if exc.code == 404:
+                          return False, "HTTP 404"
+                      detail = f"HTTP {exc.code}"
+                      if exc.code in (429, 500, 502, 503, 504) and attempt < 2:
+                          time.sleep(1 + attempt)
+                          continue
+                      return None, detail
+                  except Exception as exc:
+                      detail = f"{type(exc).__name__}: {exc}"
+                      if attempt < 2:
+                          time.sleep(1 + attempt)
+                          continue
+              return None, detail or "request failed"
+
+          raw = README.read_text(encoding="utf-8")
+          lines = raw.splitlines(keepends=True)
+          start = next((i for i, l in enumerate(lines) if strip_eol(l)[0].strip() == START), None)
+          end = next((i for i, l in enumerate(lines) if strip_eol(l)[0].strip() == END), None)
+          if start is None or end is None or end <= start:
+              print(f"README markers not found: {START} / {END}", file=sys.stderr)
+              sys.exit(1)
+
+          rows = []
+          slugs = []
+          for i in range(start + 1, end):
+              body, _ = strip_eol(lines[i])
+              cells = cells_of(body)
+              if cells is None or len(cells) != 4 or is_header(cells):
+                  continue
+              slug = slug_of(cells)
+              if not slug:
+                  print(f"Warning: cannot determine slug for row: {body}", file=sys.stderr)
+                  continue
+              rows.append((i, cells, slug))
+              if slug not in slugs:
+                  slugs.append(slug)
+
+          statuses = {}
+          unresolved = []
+          for slug in slugs:
+              is_public, detail = check_public(slug)
+              if is_public is None:
+                  print(f"Warning: {slug} unresolved ({detail}); keeping existing cell.", file=sys.stderr)
+                  unresolved.append(slug)
+                  continue
+              statuses[slug] = is_public
+              print(f"{slug}: {'public' if is_public else 'coming soon'} ({detail})")
+
+          changes = 0
+          for i, cells, slug in rows:
+              if slug not in statuses:
+                  continue
+              status_cell = STORE_LINK.format(slug) if statuses[slug] else COMING_SOON
+              new_body = "| " + " | ".join([cells[0], status_cell, cells[2], cells[3]]) + " |"
+              old_body, eol = strip_eol(lines[i])
+              if new_body != old_body.strip():
+                  lines[i] = new_body + (eol or "\n")
+                  changes += 1
+
+          if changes:
+              with open(README, "w", encoding="utf-8", newline="") as handle:
+                  handle.write("".join(lines))
+              print(f"Updated {changes} README row(s).")
+          else:
+              print("No changes needed.")
+          if unresolved:
+              print(f"Unresolved slug(s): {', '.join(sorted(unresolved))}", file=sys.stderr)
+          PY
+
+      - name: Commit and push README update
+        run: |
+          if git diff --quiet -- README.md; then
+            echo "README.md already up to date."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md
+          git commit -m "chore: sync Apify Store public status"
+          git push
