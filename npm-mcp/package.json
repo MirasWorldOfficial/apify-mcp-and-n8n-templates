@@ -1,7 +1,7 @@
 {
   "name": "@mirasworldofficial/apify-mcp",
-  "version": "0.1.9",
-  "description": "Lightweight npx MCP server wrapper exposing thirteen openapp Apify Actors (HN hiring, SAM.gov contracts, YC companies, SEC Form D, Shopify app reviews, Product Hunt launches, GitHub trending repos, USPTO trademarks, ClinicalTrials.gov clinical trials, Federal Register regulatory documents, Trustpilot business reviews, remote tech jobs, AlternativeTo software alternatives).",
+  "version": "0.1.10",
+  "description": "Lightweight npx MCP server wrapper exposing fourteen openapp Apify Actors (HN hiring, SAM.gov contracts, YC companies, SEC Form D, Shopify app reviews, Product Hunt launches, GitHub trending repos, USPTO trademarks, ClinicalTrials.gov clinical trials, Federal Register regulatory documents, Trustpilot business reviews, remote tech jobs, AlternativeTo software alternatives).",
   "license": "MIT",
   "type": "commonjs",
   "bin": {

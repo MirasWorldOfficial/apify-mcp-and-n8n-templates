@@ -1,6 +1,6 @@
 """openapp-apify-mcp MCP server.
 
-Exposes thirteen MCP tools that run our live public Apify Actors in the
+Exposes fourteen MCP tools that run our live public Apify Actors in the
 ``openapp`` namespace using the caller's ``APIFY_TOKEN`` environment variable.
 """
 
@@ -30,6 +30,7 @@ ACTOR_SLUGS: dict[str, str] = {
     "trustpilot_reviews": "trustpilot-business-reviews-scraper",
     "remote_tech_jobs": "remote-tech-jobs-aggregator",
     "software_alternatives": "alternativeto-software-directory-scraper",
+    "indiehackers_products_revenue_scraper": "indiehackers-products-revenue-scraper",
 }
 
 mcp = FastMCP(
@@ -476,6 +477,28 @@ def search_software_alternatives(
     return _response(
         "software_alternatives",
         _run_actor(ACTOR_SLUGS["software_alternatives"], run_input),
+    )
+
+
+@mcp.tool()
+def search_indiehackers_products(
+    keywords: str = "",
+    min_revenue: int = 0,
+    verified_only: bool = False,
+    max_items: int = 25,
+) -> dict[str, Any]:
+    """Search Indie Hackers products by keywords, minimum revenue, and verification status."""
+    return _response(
+        "indiehackers_products_revenue_scraper",
+        _run_actor(
+            ACTOR_SLUGS["indiehackers_products_revenue_scraper"],
+            {
+                "keywords": keywords,
+                "minRevenue": min_revenue,
+                "verifiedOnly": verified_only,
+                "maxItems": max_items,
+            },
+        ),
     )
 
 

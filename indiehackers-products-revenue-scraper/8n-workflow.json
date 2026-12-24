@@ -1,0 +1,71 @@
+{
+  "name": "Indie Hackers Products Revenue (Apify)",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "8e4f1c23-7a2b-4d6f-9c1e-3a5b7d9f0e1c",
+      "name": "When clicking \"Execute workflow\"",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/openapp~indiehackers-products-revenue-scraper/run-sync-get-dataset-items?token=YOUR_APIFY_API_TOKEN",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"keywords\": \"ai\",\n  \"minRevenue\": 0,\n  \"verifiedOnly\": false,\n  \"maxItems\": 5\n}",
+        "options": {
+          "timeout": 300000,
+          "response": {
+            "response": {
+              "neverError": false
+            }
+          }
+        }
+      },
+      "id": "f3c2d9e4-6b7a-4f1c-8d2e-9a0b1c3d4e5f",
+      "name": "Apify: Indie Hackers Products Revenue",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 300]
+    }
+  ],
+  "connections": {
+    "When clicking \"Execute workflow\"": {
+      "main": [
+        [
+          {
+            "node": "Apify: Indie Hackers Products Revenue",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": [
+    { "name": "apify" },
+    { "name": "indiehackers" },
+    { "name": "products" }
+  ]
+}
