@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "apify-trustpilot-business-reviews-scraper": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@apify/actors-mcp-server",
+        "--actors",
+        "openapp/trustpilot-business-reviews-scraper"
+      ],
+      "env": {
+        "APIFY_TOKEN": "YOUR_APIFY_API_TOKEN"
+      }
+    }
+  }
+}

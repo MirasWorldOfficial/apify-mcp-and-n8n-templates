@@ -28,6 +28,7 @@ Lightweight `npx` wrapper for the [openapp-apify-mcp](../mcp-server/) Python MCP
 - `search_uspto_trademarks` → `openapp/uspto-trademark-filings-search`
 - `search_clinical_trials` → `openapp/clinical-trials-finder`
 - `search_federal_register` → `openapp/federal-register-regulations-tracker`
+- `scrape_trustpilot_reviews` → `openapp/trustpilot-business-reviews-scraper`
 
 ## Requirements
 

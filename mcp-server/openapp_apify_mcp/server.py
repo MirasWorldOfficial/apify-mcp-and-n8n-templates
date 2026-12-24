@@ -1,6 +1,6 @@
 """openapp-apify-mcp MCP server.
 
-Exposes ten MCP tools that run our live public Apify Actors in the
+Exposes eleven MCP tools that run our live public Apify Actors in the
 ``openapp`` namespace using the caller's ``APIFY_TOKEN`` environment variable.
 """
 
@@ -27,6 +27,7 @@ ACTOR_SLUGS: dict[str, str] = {
     "uspto_trademarks": "uspto-trademark-filings-search",
     "clinical_trials": "clinical-trials-finder",
     "federal_register": "federal-register-regulations-tracker",
+    "trustpilot_reviews": "trustpilot-business-reviews-scraper",
 }
 
 mcp = FastMCP(
@@ -36,8 +37,8 @@ mcp = FastMCP(
         "Hiring listings, SAM.gov federal contract opportunities, Y Combinator "
         "companies, SEC EDGAR Form D filings, Shopify App Store reviews, "
         "Product Hunt daily launches, GitHub trending repositories, USPTO "
-        "trademark filings, ClinicalTrials.gov clinical trials, and Federal "
-        "Register regulatory documents. "
+        "trademark filings, ClinicalTrials.gov clinical trials, Federal "
+        "Register regulatory documents, and Trustpilot business reviews. "
         "Requires the APIFY_TOKEN environment variable."
     ),
 )
@@ -368,6 +369,42 @@ def search_federal_register(
     return _response(
         "federal_register",
         _run_actor(ACTOR_SLUGS["federal_register"], run_input),
+    )
+
+
+@mcp.tool()
+def scrape_trustpilot_reviews(
+    domain: str = "shopify.com",
+    min_rating: int | None = None,
+    max_rating: int | None = None,
+    verified_only: bool = False,
+    max_items: int = 25,
+) -> dict[str, Any]:
+    """Scrape public Trustpilot company reviews (no API key required).
+
+    Args:
+        domain: Company domain (e.g. "shopify.com" or "www.shopify.com") or full Trustpilot review URL.
+        min_rating: Optional minimum star rating to keep (1-5).
+        max_rating: Optional maximum star rating to keep (1-5).
+        verified_only: Keep only Trustpilot-verified reviews.
+        max_items: Maximum reviews to return (1-1000).
+    """
+    run_input: dict[str, Any] = {
+        "domain": (domain or "shopify.com").strip(),
+        "verifiedOnly": bool(verified_only),
+        "maxItems": min(max(int(max_items), 1), 1000),
+    }
+    if min_rating is not None:
+        min_value = int(min_rating)
+        if 1 <= min_value <= 5:
+            run_input["minRating"] = min_value
+    if max_rating is not None:
+        max_value = int(max_rating)
+        if 1 <= max_value <= 5:
+            run_input["maxRating"] = max_value
+    return _response(
+        "trustpilot_reviews",
+        _run_actor(ACTOR_SLUGS["trustpilot_reviews"], run_input),
     )
 
 
