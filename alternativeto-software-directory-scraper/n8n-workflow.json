@@ -1,0 +1,77 @@
+{
+  "name": "AlternativeTo Software Directory (Apify)",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "5b1e8c32-4d80-4f15-bc7a-9e2f5b1d4c34",
+      "name": "When clicking \"Execute workflow\"",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/openapp~alternativeto-software-directory-scraper/run-sync-get-dataset-items?token=YOUR_APIFY_API_TOKEN",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"appSlug\": \"notion\",\n  \"platform\": \"web\",\n  \"licenseFilter\": \"free\",\n  \"maxItems\": 25\n}",
+        "options": {
+          "timeout": 300000,
+          "response": {
+            "response": {
+              "neverError": false
+            }
+          }
+        }
+      },
+      "id": "6c2f9d43-5e91-4a26-cd8b-af306c2e5d45",
+      "name": "Apify: AlternativeTo Software Alternatives",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 300]
+    }
+  ],
+  "connections": {
+    "When clicking \"Execute workflow\"": {
+      "main": [
+        [
+          {
+            "node": "Apify: AlternativeTo Software Alternatives",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": [
+    {
+      "name": "apify"
+    },
+    {
+      "name": "software"
+    },
+    {
+      "name": "alternatives"
+    }
+  ]
+}

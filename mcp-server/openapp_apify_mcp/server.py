@@ -1,6 +1,6 @@
 """openapp-apify-mcp MCP server.
 
-Exposes twelve MCP tools that run our live public Apify Actors in the
+Exposes thirteen MCP tools that run our live public Apify Actors in the
 ``openapp`` namespace using the caller's ``APIFY_TOKEN`` environment variable.
 """
 
@@ -29,6 +29,7 @@ ACTOR_SLUGS: dict[str, str] = {
     "federal_register": "federal-register-regulations-tracker",
     "trustpilot_reviews": "trustpilot-business-reviews-scraper",
     "remote_tech_jobs": "remote-tech-jobs-aggregator",
+    "software_alternatives": "alternativeto-software-directory-scraper",
 }
 
 mcp = FastMCP(
@@ -39,8 +40,9 @@ mcp = FastMCP(
         "companies, SEC EDGAR Form D filings, Shopify App Store reviews, "
         "Product Hunt daily launches, GitHub trending repositories, USPTO "
         "trademark filings, ClinicalTrials.gov clinical trials, Federal "
-        "Register regulatory documents, Trustpilot business reviews, and remote "
-        "tech job listings from RemoteOK and We Work Remotely. "
+        "Register regulatory documents, Trustpilot business reviews, remote "
+        "tech job listings from RemoteOK and We Work Remotely, and AlternativeTo "
+        "software profiles and alternatives. "
         "Requires the APIFY_TOKEN environment variable."
     ),
 )
@@ -444,6 +446,36 @@ def search_remote_tech_jobs(
     return _response(
         "remote_tech_jobs",
         _run_actor(ACTOR_SLUGS["remote_tech_jobs"], run_input),
+    )
+
+
+@mcp.tool()
+def search_software_alternatives(
+    app_slug: str = "notion",
+    platform: str = "",
+    license_filter: str = "",
+    max_items: int = 25,
+) -> dict[str, Any]:
+    """Extract public AlternativeTo software profiles and alternatives with taglines, licenses, platforms, categories, likes, and official websites (no API key required).
+
+    Args:
+        app_slug: AlternativeTo software slug or software URL (e.g. "notion", "slack").
+        platform: Optional platform filter (e.g. "web", "mac", "windows", "linux", "android", "ios").
+        license_filter: Optional license/pricing filter: "free", "open-source", or "commercial".
+        max_items: Maximum software records to return (1-1000).
+    """
+    normalized_slug = str(app_slug or "notion").strip() or "notion"
+    run_input: dict[str, Any] = {
+        "appSlug": normalized_slug,
+        "maxItems": min(max(int(max_items), 1), 1000),
+    }
+    if platform and str(platform).strip():
+        run_input["platform"] = str(platform).strip()
+    if license_filter and str(license_filter).strip():
+        run_input["licenseFilter"] = str(license_filter).strip()
+    return _response(
+        "software_alternatives",
+        _run_actor(ACTOR_SLUGS["software_alternatives"], run_input),
     )
 
 

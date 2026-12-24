@@ -30,6 +30,7 @@ Lightweight `npx` wrapper for the [openapp-apify-mcp](../mcp-server/) Python MCP
 - `search_federal_register` → `openapp/federal-register-regulations-tracker`
 - `scrape_trustpilot_reviews` → `openapp/trustpilot-business-reviews-scraper`
 - `search_remote_tech_jobs` → `openapp/remote-tech-jobs-aggregator`
+- `search_software_alternatives` → `openapp/alternativeto-software-directory-scraper`
 
 ## Requirements
 
