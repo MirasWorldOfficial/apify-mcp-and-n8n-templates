@@ -1,0 +1,71 @@
+{
+  "name": "Clutch B2B Agencies (Apify)",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "7a3b2c1d-8e9f-4a1b-bc2d-3e4f5a6b7c8d",
+      "name": "When clicking \"Execute workflow\"",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/openapp~clutch-b2b-agencies-scraper/run-sync-get-dataset-items?token=YOUR_APIFY_API_TOKEN",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"categoryPath\": \"developers\",\n  \"locationFilter\": \"\",\n  \"minRating\": 4.5,\n  \"maxItems\": 5\n}",
+        "options": {
+          "timeout": 300000,
+          "response": {
+            "response": {
+              "neverError": false
+            }
+          }
+        }
+      },
+      "id": "1f2e3d4c-5b6a-7f8e-9c0d-1a2b3c4d5e6f",
+      "name": "Apify: Clutch B2B Agencies",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 300]
+    }
+  ],
+  "connections": {
+    "When clicking \"Execute workflow\"": {
+      "main": [
+        [
+          {
+            "node": "Apify: Clutch B2B Agencies",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": [
+    { "name": "apify" },
+    { "name": "clutch" },
+    { "name": "agencies" }
+  ]
+}

@@ -1,6 +1,6 @@
 """openapp-apify-mcp MCP server.
 
-Exposes fourteen MCP tools that run our live public Apify Actors in the
+Exposes fifteen MCP tools that run our live public Apify Actors in the
 ``openapp`` namespace using the caller's ``APIFY_TOKEN`` environment variable.
 """
 
@@ -30,7 +30,8 @@ ACTOR_SLUGS: dict[str, str] = {
     "trustpilot_reviews": "trustpilot-business-reviews-scraper",
     "remote_tech_jobs": "remote-tech-jobs-aggregator",
     "software_alternatives": "alternativeto-software-directory-scraper",
-    "indiehackers_products_revenue_scraper": "indiehackers-products-revenue-scraper",
+    "indiehackers_products": "indiehackers-products-revenue-scraper",
+    "clutch_b2b_agencies": "clutch-b2b-agencies-scraper",
 }
 
 mcp = FastMCP(
@@ -481,24 +482,25 @@ def search_software_alternatives(
 
 
 @mcp.tool()
-def search_indiehackers_products(
-    keywords: str = "",
-    min_revenue: int = 0,
-    verified_only: bool = False,
+def search_clutch_agencies(
+    category_path: str = "developers",
+    location_filter: str = "",
+    min_rating: float = 0.0,
     max_items: int = 25,
 ) -> dict[str, Any]:
-    """Search Indie Hackers products by keywords, minimum revenue, and verification status."""
+    """Search Clutch B2B agencies and service providers by category, location, and rating."""
+    run_input = {
+        "maxItems": min(max(int(max_items), 1), 1000),
+    }
+    if category_path and str(category_path).strip():
+        run_input["categoryPath"] = str(category_path).strip()
+    if location_filter and str(location_filter).strip():
+        run_input["locationFilter"] = str(location_filter).strip()
+    if min_rating is not None:
+        run_input["minRating"] = float(min_rating)
     return _response(
-        "indiehackers_products_revenue_scraper",
-        _run_actor(
-            ACTOR_SLUGS["indiehackers_products_revenue_scraper"],
-            {
-                "keywords": keywords,
-                "minRevenue": min_revenue,
-                "verifiedOnly": verified_only,
-                "maxItems": max_items,
-            },
-        ),
+        "clutch_b2b_agencies",
+        _run_actor(ACTOR_SLUGS["clutch_b2b_agencies"], run_input),
     )
 
 
