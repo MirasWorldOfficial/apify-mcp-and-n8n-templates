@@ -1,0 +1,77 @@
+{
+  "name": "Remote Tech Jobs Aggregator (Apify)",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "1f4c7a10-2b6e-4d93-9a58-7c0e3f9b2a12",
+      "name": "When clicking \"Execute workflow\"",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/openapp~remote-tech-jobs-aggregator/run-sync-get-dataset-items?token=YOUR_APIFY_API_TOKEN",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"keywords\": \"python\",\n  \"source\": \"all\",\n  \"minSalary\": 100000,\n  \"maxItems\": 25\n}",
+        "options": {
+          "timeout": 300000,
+          "response": {
+            "response": {
+              "neverError": false
+            }
+          }
+        }
+      },
+      "id": "2a5d8b21-3c7f-4e04-ab69-8d1f4a0c3b23",
+      "name": "Apify: Remote Tech Jobs Aggregate",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 300]
+    }
+  ],
+  "connections": {
+    "When clicking \"Execute workflow\"": {
+      "main": [
+        [
+          {
+            "node": "Apify: Remote Tech Jobs Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": [
+    {
+      "name": "apify"
+    },
+    {
+      "name": "remote-jobs"
+    },
+    {
+      "name": "jobs"
+    }
+  ]
+}

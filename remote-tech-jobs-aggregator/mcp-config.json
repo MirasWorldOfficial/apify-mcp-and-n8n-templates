@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "apify-remote-tech-jobs-aggregator": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@apify/actors-mcp-server",
+        "--actors",
+        "openapp/remote-tech-jobs-aggregator"
+      ],
+      "env": {
+        "APIFY_TOKEN": "YOUR_APIFY_API_TOKEN"
+      }
+    }
+  }
+}

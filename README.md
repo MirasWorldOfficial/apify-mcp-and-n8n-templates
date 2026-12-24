@@ -24,13 +24,14 @@ Each folder contains:
 | **ClinicalTrials.gov Clinical Trials Scraper** | Coming Soon on Apify (Live Now on RapidAPI & Zyla) | Searches public ClinicalTrials.gov studies by condition, intervention, status, or sponsor with NCT IDs, phases, sponsors, sites, and dates, with no API key required. | [`clinical-trials-finder/`](./clinical-trials-finder/) |
 | **Federal Register Regulations Tracker Scraper** | Coming Soon on Apify (Live Now on RapidAPI & Zyla) | Searches public Federal Register rules, proposed rules, executive orders, and agency notices by keyword, agency, type, and date with document numbers, abstracts, agencies, dates, citations, and links, with no API key required. | [`federal-register-regulations-tracker/`](./federal-register-regulations-tracker/) |
 | **Trustpilot Business Reviews Scraper** | Coming Soon on Apify (Live Now on RapidAPI & Zyla) | Extracts public Trustpilot company review pages by domain with trust score, review count, ratings, reviewer country, verified status, company replies, and dates, with no API key required. | [`trustpilot-business-reviews-scraper/`](./trustpilot-business-reviews-scraper/) |
+| **Remote Tech Jobs Aggregator Scraper** | Coming Soon on Apify (Live Now on RapidAPI & Zyla) | Aggregates live remote software, AI, product, and startup jobs from RemoteOK and We Work Remotely with job titles, companies, tags, locations, salaries, dates, and apply URLs, with no API key required. | [`remote-tech-jobs-aggregator/`](./remote-tech-jobs-aggregator/) |
 <!-- ACTOR_TABLE_END -->
 
 ## Quick start
 
-### 11-in-1 MCP server (`openapp-apify-mcp`)
+### 12-in-1 MCP server (`openapp-apify-mcp`)
 
-One MCP server exposing all eleven Actors as tools (`search_hn_hiring`, `search_sam_gov_contracts`, `search_yc_companies`, `search_sec_form_d`, `scrape_shopify_app_reviews`, `search_product_hunt_launches`, `search_github_trending`, `search_uspto_trademarks`, `search_clinical_trials`, `search_federal_register`, `scrape_trustpilot_reviews`). All tools run the live `openapp/<slug>` Actors with your `APIFY_TOKEN`.
+One MCP server exposing all twelve Actors as tools (`search_hn_hiring`, `search_sam_gov_contracts`, `search_yc_companies`, `search_sec_form_d`, `scrape_shopify_app_reviews`, `search_product_hunt_launches`, `search_github_trending`, `search_uspto_trademarks`, `search_clinical_trials`, `search_federal_register`, `scrape_trustpilot_reviews`, `search_remote_tech_jobs`). All tools run the live `openapp/<slug>` Actors with your `APIFY_TOKEN`.
 
 **Run with `uvx` (zero install):**
 

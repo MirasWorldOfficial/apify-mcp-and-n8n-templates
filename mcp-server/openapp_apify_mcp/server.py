@@ -1,6 +1,6 @@
 """openapp-apify-mcp MCP server.
 
-Exposes eleven MCP tools that run our live public Apify Actors in the
+Exposes twelve MCP tools that run our live public Apify Actors in the
 ``openapp`` namespace using the caller's ``APIFY_TOKEN`` environment variable.
 """
 
@@ -28,6 +28,7 @@ ACTOR_SLUGS: dict[str, str] = {
     "clinical_trials": "clinical-trials-finder",
     "federal_register": "federal-register-regulations-tracker",
     "trustpilot_reviews": "trustpilot-business-reviews-scraper",
+    "remote_tech_jobs": "remote-tech-jobs-aggregator",
 }
 
 mcp = FastMCP(
@@ -38,7 +39,8 @@ mcp = FastMCP(
         "companies, SEC EDGAR Form D filings, Shopify App Store reviews, "
         "Product Hunt daily launches, GitHub trending repositories, USPTO "
         "trademark filings, ClinicalTrials.gov clinical trials, Federal "
-        "Register regulatory documents, and Trustpilot business reviews. "
+        "Register regulatory documents, Trustpilot business reviews, and remote "
+        "tech job listings from RemoteOK and We Work Remotely. "
         "Requires the APIFY_TOKEN environment variable."
     ),
 )
@@ -405,6 +407,43 @@ def scrape_trustpilot_reviews(
     return _response(
         "trustpilot_reviews",
         _run_actor(ACTOR_SLUGS["trustpilot_reviews"], run_input),
+    )
+
+
+@mcp.tool()
+def search_remote_tech_jobs(
+    keywords: str = "",
+    source: str = "all",
+    min_salary: int | None = None,
+    max_items: int = 25,
+) -> dict[str, Any]:
+    """Aggregate live remote software, AI, product, and startup job listings from RemoteOK and We Work Remotely (no API key required).
+
+    Args:
+        keywords: Optional keywords matched case-insensitively against title, company, tags, location, and snippet (e.g. "python", "ai").
+        source: Job board feed to aggregate: "all", "remoteok", or "weworkremotely".
+        min_salary: Optional minimum annual salary (USD) matched against the disclosed salary maximum.
+        max_items: Maximum remote job records to return (1-1000).
+    """
+    normalized_source = (source or "all").strip().lower()
+    if normalized_source not in {"all", "remoteok", "weworkremotely"}:
+        normalized_source = "all"
+    run_input: dict[str, Any] = {
+        "source": normalized_source,
+        "maxItems": min(max(int(max_items), 1), 1000),
+    }
+    if keywords and str(keywords).strip():
+        run_input["keywords"] = str(keywords).strip()
+    if min_salary is not None:
+        try:
+            salary_floor = int(min_salary)
+        except (TypeError, ValueError):
+            salary_floor = -1
+        if salary_floor >= 0:
+            run_input["minSalary"] = salary_floor
+    return _response(
+        "remote_tech_jobs",
+        _run_actor(ACTOR_SLUGS["remote_tech_jobs"], run_input),
     )
 
 
