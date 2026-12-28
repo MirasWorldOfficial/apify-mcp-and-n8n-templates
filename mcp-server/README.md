@@ -1,6 +1,6 @@
 # openapp-apify-mcp
 
-MCP server exposing seventeen public [Apify Actors](https://apify.com/openapp) as MCP tools:
+MCP server exposing eighteen public [Apify Actors](https://apify.com/openapp) as MCP tools:
 
 | MCP tool | Apify Actor |
 | --- | --- |
@@ -21,6 +21,7 @@ MCP server exposing seventeen public [Apify Actors](https://apify.com/openapp) a
 | `search_clutch_agencies` | [`openapp/clutch-b2b-agencies-scraper`](https://apify.com/openapp/clutch-b2b-agencies-scraper) |
 | `scrape_app_store_reviews` | [`openapp/appstore-googleplay-reviews-scraper`](https://apify.com/openapp/appstore-googleplay-reviews-scraper) |
 | `search_substack_publications` | [`openapp/substack-publications-newsletters-scraper`](https://apify.com/openapp/substack-publications-newsletters-scraper) |
+| `search_chrome_extensions` | [`openapp/chrome-web-store-extensions-scraper`](https://apify.com/openapp/chrome-web-store-extensions-scraper) |
 
 ## Requirements
 

@@ -35,6 +35,7 @@ Lightweight `npx` wrapper for the [openapp-apify-mcp](../mcp-server/) Python MCP
 - `search_clutch_agencies` → `openapp/clutch-b2b-agencies-scraper`
 - `scrape_app_store_reviews` → `openapp/appstore-googleplay-reviews-scraper`
 - `search_substack_publications` → `openapp/substack-publications-newsletters-scraper`
+- `search_chrome_extensions` → `openapp/chrome-web-store-extensions-scraper`
 
 ## Requirements
 

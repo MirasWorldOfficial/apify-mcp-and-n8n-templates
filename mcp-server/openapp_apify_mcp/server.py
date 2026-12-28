@@ -1,6 +1,6 @@
 ﻿"""openapp-apify-mcp MCP server.
 
-Exposes seventeen MCP tools that run our live public Apify Actors in the
+Exposes eighteen MCP tools that run our live public Apify Actors in the
 ``openapp`` namespace using the caller's ``APIFY_TOKEN`` environment variable.
 """
 
@@ -34,6 +34,7 @@ ACTOR_SLUGS: dict[str, str] = {
     "clutch_b2b_agencies": "clutch-b2b-agencies-scraper",
     "app_store_reviews": "appstore-googleplay-reviews-scraper",
     "substack_publications": "substack-publications-newsletters-scraper",
+    "chrome_extensions": "chrome-web-store-extensions-scraper",
 }
 
 mcp = FastMCP(
@@ -48,7 +49,8 @@ mcp = FastMCP(
         "tech job listings from RemoteOK and We Work Remotely, AlternativeTo "
         "software profiles and alternatives, Clutch B2B agency listings, Indie "
         "Hackers product revenue profiles, Apple App Store / Google Play app "
-        "reviews, and Substack publications and newsletters. "
+        "reviews, Substack publications and newsletters, and Chrome Web Store "
+        "extensions. "
         "Requires the APIFY_TOKEN environment variable."
     ),
 )
@@ -565,6 +567,32 @@ def search_substack_publications(
     return _response(
         "substack_publications",
         _run_actor(ACTOR_SLUGS["substack_publications"], run_input),
+    )
+
+
+@mcp.tool()
+def search_chrome_extensions(
+    query: str = "ai assistant",
+    min_rating: float = 0.0,
+    max_items: int = 25,
+) -> dict[str, Any]:
+    """Search public Chrome Web Store extensions by keyword or category.
+
+    Args:
+        query: Search term (e.g. "ai assistant", "seo") or a Chrome Web Store category URL/path (e.g. "productivity/tools").
+        min_rating: Minimum average rating from 0 to 5.
+        max_items: Maximum extension records to return (1-1000).
+    """
+    normalized_query = (query or "ai assistant").strip() or "ai assistant"
+    normalized_rating = min(max(float(min_rating or 0.0), 0.0), 5.0)
+    run_input: dict[str, Any] = {
+        "query": normalized_query,
+        "minRating": normalized_rating,
+        "maxItems": min(max(int(max_items), 1), 1000),
+    }
+    return _response(
+        "chrome_extensions",
+        _run_actor(ACTOR_SLUGS["chrome_extensions"], run_input),
     )
 
 
