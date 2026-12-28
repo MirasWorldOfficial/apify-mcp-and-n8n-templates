@@ -37,6 +37,7 @@ Lightweight `npx` wrapper for the [openapp-apify-mcp](../mcp-server/) Python MCP
 - `search_substack_publications` → `openapp/substack-publications-newsletters-scraper`
 - `search_chrome_extensions` → `openapp/chrome-web-store-extensions-scraper`
 - `search_wordpress_plugins` → `openapp/wordpress-plugins-directory-scraper`
+- `search_npm_packages` → `openapp/npm-registry-packages-scraper`
 
 ## Requirements
 

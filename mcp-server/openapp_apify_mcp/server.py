@@ -1,6 +1,6 @@
 ﻿"""openapp-apify-mcp MCP server.
 
-Exposes nineteen MCP tools that run our live public Apify Actors in the
+Exposes twenty MCP tools that run our live public Apify Actors in the
 ``openapp`` namespace using the caller's ``APIFY_TOKEN`` environment variable.
 """
 
@@ -36,6 +36,7 @@ ACTOR_SLUGS: dict[str, str] = {
     "substack_publications": "substack-publications-newsletters-scraper",
     "chrome_extensions": "chrome-web-store-extensions-scraper",
     "wordpress_plugins": "wordpress-plugins-directory-scraper",
+    "npm_packages": "npm-registry-packages-scraper",
 }
 
 mcp = FastMCP(
@@ -51,7 +52,8 @@ mcp = FastMCP(
         "software profiles and alternatives, Clutch B2B agency listings, Indie "
         "Hackers product revenue profiles, Apple App Store / Google Play app "
         "reviews, Substack publications and newsletters, Chrome Web Store "
-        "extensions, and WordPress.org plugin directory listings. "
+        "extensions, WordPress.org plugin directory listings, and npm "
+        "Registry package listings. "
         "Requires the APIFY_TOKEN environment variable."
     ),
 )
@@ -631,6 +633,32 @@ def search_wordpress_plugins(
     return _response(
         "wordpress_plugins",
         _run_actor(ACTOR_SLUGS["wordpress_plugins"], run_input),
+    )
+
+
+@mcp.tool()
+def search_npm_packages(
+    query: str = "mcp",
+    min_weekly_downloads: int = 0,
+    max_items: int = 25,
+) -> dict[str, Any]:
+    """Search public npm Registry packages by keyword and minimum weekly downloads.
+
+    Args:
+        query: Search term (e.g. "mcp", "ai agent", "scraper").
+        min_weekly_downloads: Minimum weekly downloads required (0 disables the filter).
+        max_items: Maximum package records to return (1-1000).
+    """
+    normalized_query = (query or "mcp").strip() or "mcp"
+    normalized_min = max(0, int(min_weekly_downloads or 0))
+    run_input: dict[str, Any] = {
+        "query": normalized_query,
+        "minWeeklyDownloads": normalized_min,
+        "maxItems": min(max(int(max_items), 1), 1000),
+    }
+    return _response(
+        "npm_packages",
+        _run_actor(ACTOR_SLUGS["npm_packages"], run_input),
     )
 
 
