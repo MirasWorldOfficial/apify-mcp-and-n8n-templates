@@ -1,6 +1,6 @@
 ﻿"""openapp-apify-mcp MCP server.
 
-Exposes eighteen MCP tools that run our live public Apify Actors in the
+Exposes nineteen MCP tools that run our live public Apify Actors in the
 ``openapp`` namespace using the caller's ``APIFY_TOKEN`` environment variable.
 """
 
@@ -35,6 +35,7 @@ ACTOR_SLUGS: dict[str, str] = {
     "app_store_reviews": "appstore-googleplay-reviews-scraper",
     "substack_publications": "substack-publications-newsletters-scraper",
     "chrome_extensions": "chrome-web-store-extensions-scraper",
+    "wordpress_plugins": "wordpress-plugins-directory-scraper",
 }
 
 mcp = FastMCP(
@@ -49,8 +50,8 @@ mcp = FastMCP(
         "tech job listings from RemoteOK and We Work Remotely, AlternativeTo "
         "software profiles and alternatives, Clutch B2B agency listings, Indie "
         "Hackers product revenue profiles, Apple App Store / Google Play app "
-        "reviews, Substack publications and newsletters, and Chrome Web Store "
-        "extensions. "
+        "reviews, Substack publications and newsletters, Chrome Web Store "
+        "extensions, and WordPress.org plugin directory listings. "
         "Requires the APIFY_TOKEN environment variable."
     ),
 )
@@ -593,6 +594,43 @@ def search_chrome_extensions(
     return _response(
         "chrome_extensions",
         _run_actor(ACTOR_SLUGS["chrome_extensions"], run_input),
+    )
+
+
+@mcp.tool()
+def search_wordpress_plugins(
+    search: str = "",
+    tag: str = "",
+    browse: str = "popular",
+    min_active_installs: int = 0,
+    max_items: int = 25,
+) -> dict[str, Any]:
+    """Search public WordPress.org plugins by keyword, tag, or browse mode.
+
+    Args:
+        search: Optional keyword search (e.g. "seo" or "woocommerce").
+        tag: Optional WordPress.org tag slug (e.g. "ai" or "woocommerce").
+        browse: Browse ordering when search and tag are empty: "popular", "updated", "new", or "top-rated".
+        min_active_installs: Minimum active installs required (0 disables the filter).
+        max_items: Maximum plugin records to return (1-1000).
+    """
+    normalized_search = (search or "").strip()
+    normalized_tag = (tag or "").strip().lower()
+    normalized_browse = (browse or "popular").strip().lower()
+    if normalized_browse not in {"popular", "updated", "new", "top-rated"}:
+        normalized_browse = "popular"
+    run_input: dict[str, Any] = {
+        "browse": normalized_browse,
+        "minActiveInstalls": max(0, int(min_active_installs or 0)),
+        "maxItems": min(max(int(max_items), 1), 1000),
+    }
+    if normalized_search:
+        run_input["search"] = normalized_search
+    if normalized_tag:
+        run_input["tag"] = normalized_tag
+    return _response(
+        "wordpress_plugins",
+        _run_actor(ACTOR_SLUGS["wordpress_plugins"], run_input),
     )
 
 

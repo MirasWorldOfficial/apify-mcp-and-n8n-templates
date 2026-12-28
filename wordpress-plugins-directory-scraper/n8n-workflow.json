@@ -1,0 +1,72 @@
+{
+  "name": "WordPress Plugins Directory (Apify)",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "b1c2d3e4-5f6a-4b7c-8d9e-0f1a2b3c4d5e",
+      "name": "When clicking \"Execute workflow\"",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/openapp~wordpress-plugins-directory-scraper/run-sync-get-dataset-items?token=YOUR_APIFY_API_TOKEN",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"search\": \"seo\",\n  \"minActiveInstalls\": 1000,\n  \"maxItems\": 5\n}",
+        "options": {
+          "timeout": 300000,
+          "response": {
+            "response": {
+              "neverError": false
+            }
+          }
+        }
+      },
+      "id": "c2d3e4f5-6a7b-4c8d-9e0f-1a2b3c4d5e6f",
+      "name": "Apify: WordPress Plugins Directory",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 300]
+    }
+  ],
+  "connections": {
+    "When clicking \"Execute workflow\"": {
+      "main": [
+        [
+          {
+            "node": "Apify: WordPress Plugins Directory",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": [
+    { "name": "apify" },
+    { "name": "wordpress-plugins" },
+    { "name": "wordpress" },
+    { "name": "market-research" }
+  ]
+}
