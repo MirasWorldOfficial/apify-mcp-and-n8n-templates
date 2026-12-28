@@ -1,6 +1,6 @@
 ﻿"""openapp-apify-mcp MCP server.
 
-Exposes sixteen MCP tools that run our live public Apify Actors in the
+Exposes seventeen MCP tools that run our live public Apify Actors in the
 ``openapp`` namespace using the caller's ``APIFY_TOKEN`` environment variable.
 """
 
@@ -33,6 +33,7 @@ ACTOR_SLUGS: dict[str, str] = {
     "indiehackers_products": "indiehackers-products-revenue-scraper",
     "clutch_b2b_agencies": "clutch-b2b-agencies-scraper",
     "app_store_reviews": "appstore-googleplay-reviews-scraper",
+    "substack_publications": "substack-publications-newsletters-scraper",
 }
 
 mcp = FastMCP(
@@ -46,8 +47,8 @@ mcp = FastMCP(
         "Register regulatory documents, Trustpilot business reviews, remote "
         "tech job listings from RemoteOK and We Work Remotely, AlternativeTo "
         "software profiles and alternatives, Clutch B2B agency listings, Indie "
-        "Hackers product revenue profiles, and Apple App Store / Google Play app "
-        "reviews. "
+        "Hackers product revenue profiles, Apple App Store / Google Play app "
+        "reviews, and Substack publications and newsletters. "
         "Requires the APIFY_TOKEN environment variable."
     ),
 )
@@ -538,6 +539,32 @@ def scrape_app_store_reviews(
     return _response(
         "app_store_reviews",
         _run_actor(ACTOR_SLUGS["app_store_reviews"], run_input),
+    )
+
+
+@mcp.tool()
+def search_substack_publications(
+    keywords: str = "",
+    category: str = "technology",
+    max_items: int = 25,
+) -> dict[str, Any]:
+    """Search public Substack newsletters and publications by category and keywords.
+
+    Args:
+        keywords: Optional keywords matched against publication name, description, author, and subdomain.
+        category: Substack leaderboard category slug (e.g. "technology", "business", "finance", "culture").
+        max_items: Maximum publication records to return (1-1000).
+    """
+    normalized_keywords = (keywords or "").strip()
+    run_input: dict[str, Any] = {
+        "category": (category or "technology").strip().lower() or "technology",
+        "maxItems": min(max(int(max_items), 1), 1000),
+    }
+    if normalized_keywords:
+        run_input["keywords"] = normalized_keywords
+    return _response(
+        "substack_publications",
+        _run_actor(ACTOR_SLUGS["substack_publications"], run_input),
     )
 
 
