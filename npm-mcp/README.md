@@ -31,6 +31,9 @@ Lightweight `npx` wrapper for the [openapp-apify-mcp](../mcp-server/) Python MCP
 - `scrape_trustpilot_reviews` → `openapp/trustpilot-business-reviews-scraper`
 - `search_remote_tech_jobs` → `openapp/remote-tech-jobs-aggregator`
 - `search_software_alternatives` → `openapp/alternativeto-software-directory-scraper`
+- `search_indiehackers_products` → `openapp/indiehackers-products-revenue-scraper`
+- `search_clutch_agencies` → `openapp/clutch-b2b-agencies-scraper`
+- `scrape_app_store_reviews` → `openapp/appstore-googleplay-reviews-scraper`
 
 ## Requirements
 

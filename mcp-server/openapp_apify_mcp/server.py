@@ -1,6 +1,6 @@
-"""openapp-apify-mcp MCP server.
+﻿"""openapp-apify-mcp MCP server.
 
-Exposes fifteen MCP tools that run our live public Apify Actors in the
+Exposes sixteen MCP tools that run our live public Apify Actors in the
 ``openapp`` namespace using the caller's ``APIFY_TOKEN`` environment variable.
 """
 
@@ -32,6 +32,7 @@ ACTOR_SLUGS: dict[str, str] = {
     "software_alternatives": "alternativeto-software-directory-scraper",
     "indiehackers_products": "indiehackers-products-revenue-scraper",
     "clutch_b2b_agencies": "clutch-b2b-agencies-scraper",
+    "app_store_reviews": "appstore-googleplay-reviews-scraper",
 }
 
 mcp = FastMCP(
@@ -43,8 +44,10 @@ mcp = FastMCP(
         "Product Hunt daily launches, GitHub trending repositories, USPTO "
         "trademark filings, ClinicalTrials.gov clinical trials, Federal "
         "Register regulatory documents, Trustpilot business reviews, remote "
-        "tech job listings from RemoteOK and We Work Remotely, and AlternativeTo "
-        "software profiles and alternatives. "
+        "tech job listings from RemoteOK and We Work Remotely, AlternativeTo "
+        "software profiles and alternatives, Clutch B2B agency listings, Indie "
+        "Hackers product revenue profiles, and Apple App Store / Google Play app "
+        "reviews. "
         "Requires the APIFY_TOKEN environment variable."
     ),
 )
@@ -501,6 +504,40 @@ def search_clutch_agencies(
     return _response(
         "clutch_b2b_agencies",
         _run_actor(ACTOR_SLUGS["clutch_b2b_agencies"], run_input),
+    )
+
+
+@mcp.tool()
+def scrape_app_store_reviews(
+    store: str = "apple",
+    app_id: str = "389801252",
+    country: str = "us",
+    min_rating: int | None = None,
+    max_items: int = 25,
+) -> dict[str, Any]:
+    """Extract mobile app reviews from the Apple App Store or Google Play Store.
+
+    Args:
+        store: Store to extract from: "apple" or "google".
+        app_id: Apple numeric app ID (e.g. "389801252") or Google Play package ID (e.g. "com.Slack").
+        country: Two-letter storefront country code (e.g. "us", "gb", "de").
+        min_rating: Optional minimum star rating filter (1-5).
+        max_items: Maximum review records to return (1-1000).
+    """
+    normalized_store = (store or "apple").strip().lower()
+    if normalized_store not in {"apple", "google"}:
+        normalized_store = "apple"
+    run_input = {
+        "store": normalized_store,
+        "appId": (app_id or "389801252").strip() or "389801252",
+        "country": (country or "us").strip() or "us",
+        "maxItems": min(max(int(max_items), 1), 1000),
+    }
+    if min_rating is not None:
+        run_input["minRating"] = min(max(int(min_rating), 1), 5)
+    return _response(
+        "app_store_reviews",
+        _run_actor(ACTOR_SLUGS["app_store_reviews"], run_input),
     )
 
 
